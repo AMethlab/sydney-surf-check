@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://script.google.com https://script.googleusercontent.com https://marine-api.open-meteo.com https://api.open-meteo.com; frame-src https://ipcamlive.com https://webcams.windy.com https://embed.cdn-surfline.com; media-src https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fuck Surfline · Sydney · v1.25</title>
+<title>Fuck Surfline · Sydney · v1.26</title>
 <link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://camstills.cdn-surfline.com">
@@ -270,7 +270,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.25</span><span class="deco">♡</span></div>
+  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.26</span><span class="deco">♡</span></div>
   <label class="switch" title="Pink mode"><input type="checkbox" id="pink"><span class="track"></span><span class="lbl">Pink mode</span></label>
   <button class="iconbtn" id="fbTop" title="Send feedback">💬 Feedback</button>
   <button class="iconbtn" id="refresh" title="Refresh">↻</button>
@@ -325,7 +325,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 
 <script>
 // ===== SETTINGS =====
-var APP_VERSION = '1.25';  // bump on every change (also in <title> and header)
+var APP_VERSION = '1.26';  // bump on every change (also in <title> and header)
 // Paste your Apps Script web app URL here (ends in /exec) to switch on Surfline, Swellnet, shark alerts and feedback.
 // Not needed when the page is opened from the Apps Script link itself.
 var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbw9kSCjHAzsCbHXbeRdQ_I1DxCj6Ievt75nTKeWy2VzNtyfhuAoQ0tElRaePnu2xSvUJA/exec';
@@ -1147,7 +1147,7 @@ function setView(v) {
 function renderAll() { selectedBeaches().forEach(renderBeach); renderBoard(); if (state.view === 'map') renderMap(); }
 
 // ===== LOAD =====
-var loading = false, lastLoad = 0;
+var loading = false, lastLoad = 0, reloadQueued = false;
 function setStatus(t) { document.getElementById('status').textContent = t; }
 function finishStatus(fromCache) {
   var p = sydParts(new Date());
@@ -1155,7 +1155,9 @@ function finishStatus(fromCache) {
     setStatus((fromCache ? 'Showing saved data, updating… ' : 'Updated ' + hhmm(p.hour)) + ' · v' + APP_VERSION + ' · snapshots refresh every minute');
 }
 function load(force) {
-  if (loading) return; loading = true; lastLoad = Date.now();
+  // If beaches change while a load is running, load again once it finishes (otherwise new beaches stay on 'no data').
+  if (loading) { reloadQueued = true; return; }
+  loading = true; lastLoad = Date.now();
   var bs = selectedBeaches();
   state.om = {}; state.tides = {}; state.be = null; state.beErr = null;
   renderSkeleton();
@@ -1187,7 +1189,7 @@ function load(force) {
         if (stale.length) renderSkeleton();
         renderAll();
       }).catch(function (e) { if (!cBe) { state.beErr = e.message || String(e); renderAll(); } });
-  Promise.all([p1, p2]).then(function () { loading = false; finishStatus(false); });
+  Promise.all([p1, p2]).then(function () { loading = false; finishStatus(false); if (reloadQueued) { reloadQueued = false; load(); } });
 }
 
 // ===== EVENTS =====
