@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://script.google.com https://script.googleusercontent.com https://marine-api.open-meteo.com https://api.open-meteo.com; frame-src https://ipcamlive.com https://webcams.windy.com https://embed.cdn-surfline.com; media-src https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fuck Surfline · Sydney · v1.26</title>
+<title>Fuck Surfline · Sydney · v1.27</title>
 <link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://camstills.cdn-surfline.com">
@@ -270,7 +270,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.26</span><span class="deco">♡</span></div>
+  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.27</span><span class="deco">♡</span></div>
   <label class="switch" title="Pink mode"><input type="checkbox" id="pink"><span class="track"></span><span class="lbl">Pink mode</span></label>
   <button class="iconbtn" id="fbTop" title="Send feedback">💬 Feedback</button>
   <button class="iconbtn" id="refresh" title="Refresh">↻</button>
@@ -325,7 +325,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 
 <script>
 // ===== SETTINGS =====
-var APP_VERSION = '1.26';  // bump on every change (also in <title> and header)
+var APP_VERSION = '1.27';  // bump on every change (also in <title> and header)
 // Paste your Apps Script web app URL here (ends in /exec) to switch on Surfline, Swellnet, shark alerts and feedback.
 // Not needed when the page is opened from the Apps Script link itself.
 var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbw9kSCjHAzsCbHXbeRdQ_I1DxCj6Ievt75nTKeWy2VzNtyfhuAoQ0tElRaePnu2xSvUJA/exec';
@@ -800,7 +800,7 @@ function srcErr(name, e) {
 }
 function blockedErr(e) { return /HTTP 40[13]/.test(String(e || '')); }
 function sourcesHtml(b, sc) {
-  var h = '<div class="src"><div class="who">Ours</div><div class="what">' + ourPill(sc) + ' <span class="muted">swell, wind and tide for this beach</span></div></div>';
+  var h = '<div class="src"><div class="who">Our score</div><div class="what">' + ourPill(sc) + ' <span class="muted">out of 10, from swell size, energy, period, wind and tide at this beach. Tuned against 527 real Dee Why surf reports.</span></div></div>';
   if (!hasBackend()) return h + '<div class="src"><div class="who">Surfline<br>Swellnet</div><div class="what muted">Not connected on this copy of the page. Use the links below.</div></div>';
   if (!state.be && !state.beErr) return h + '<div class="src"><div class="who">Surfline</div><div class="what muted">loading…</div></div>';
   if (state.beErr) return h + '<div class="src"><div class="who">Surfline<br>Swellnet</div><div class="what err">Couldn\'t reach the backend (' + esc(state.beErr) + ').</div></div>';
@@ -846,7 +846,7 @@ function dayHtml(b, d) {
   var out = '<div class="best">' + (best ? 'Best window: <b>' + hhmm(best.h) + '</b> ' + ourPill(best.x) : (d === todayStr() ? 'No daylight left today.' : 'No data for this day yet.')) + '</div>' +
     (tt ? '<div class="tideline">Tides: ' + tt + '</div>' : '') + tideGraph(b, d, best ? best.h : null);
   var slCol = Object.keys(sl).length > 0;
-  out += '<table class="fc"><tr><th>Time</th><th>Ours</th>' + (slCol ? '<th>Surfline</th>' : '') + '<th>Surf</th><th>Swell</th><th class="wide">Energy</th><th>Wind</th><th>Tide</th></tr>';
+  out += '<table class="fc"><tr><th>Time</th><th>Score</th>' + (slCol ? '<th>Surfline</th>' : '') + '<th>Surf</th><th>Swell</th><th class="wide">Energy</th><th>Wind</th><th>Tide</th></tr>';
   [6, 9, 12, 15, 18].forEach(function (h) {
     var k = d + 'T' + (h < 10 ? '0' : '') + h, r = rows[k];
     if (!r) return;
@@ -1005,7 +1005,7 @@ function conditionsHtml(b, d, h, isNow) {
     card('Wind', fmt(r.ws, 0) + ' kt ' + compass(r.wd) + ' <span class="tag ' + wt[1] + '">' + wt[0] + '</span>', compassSvg(b.offshore - 45, b.offshore + 45, r.wd, { bad: [b.offshore + 135, b.offshore + 225] }), 'green = offshore, red = onshore · gusts ' + fmt(r.wg, 0)) +
     card('Tide', (r.tide != null ? fmt(r.tide, 1) + ' m ' + (r.rising ? '↑' : '↓') : '–') + ' <small>' + tideState(r) + '</small>', tideSpark(b, d, h), tw ? 'best: ' + tw : 'no tide guidance') +
     '</div>' +
-    '<div class="atline">' + (isNow ? 'Now' : 'At ' + hhmm(h) + ' ' + dayName(d)) + ': ours ' + ourPill(ourScore(r, b)) + (f ? ' · Surfline ' + slPill(f.key) + (f.min != null ? ' ' + num(f.min) + '–' + num(f.max) + ' ft' : '') : '') + '</div>';
+    '<div class="atline">' + (isNow ? 'Now' : 'At ' + hhmm(h) + ' ' + dayName(d)) + ': score ' + ourPill(ourScore(r, b)) + (f ? ' · Surfline ' + slPill(f.key) + (f.min != null ? ' ' + num(f.min) + '–' + num(f.max) + ' ft' : '') : '') + '</div>';
 }
 function card(k, v, svg, note) { return '<div class="metric"><div class="k">' + k + '</div><div class="v">' + v + '</div>' + (svg || '') + '<div class="s">' + (note || '') + '</div></div>'; }
 function dayName(d) { var t = todayStr(); return d === t ? 'today' : d === addDays(t, 1) ? 'tomorrow' : DOW[dow(d)] + ' ' + (+d.slice(8, 10)); }
@@ -1092,7 +1092,7 @@ function renderBoard() {
       }).join('') + '</tr>';
   }).join('');
   document.getElementById('board').innerHTML = '<div class="week"><table>' + head + body + '</table>' +
-    '<div class="wlegend">Best rating each day (ours). Bars = dawn · midday · arvo. ' +
+    '<div class="wlegend">Best score each day, out of 10. Bars = dawn · midday · arvo. ' +
     [['vp','Very poor'],['p','Poor'],['pf','Poor–fair'],['f','Fair'],['fg','Fair–good'],['g','Good'],['e','Epic']].map(function (l) { return '<span><i style="background:var(--' + l[0] + ')"></i>' + l[1] + '</span>'; }).join('') + '</div></div>';
 }
 // ----- coastline map -----
