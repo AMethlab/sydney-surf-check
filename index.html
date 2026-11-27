@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://script.google.com https://script.googleusercontent.com https://marine-api.open-meteo.com https://api.open-meteo.com; frame-src https://ipcamlive.com https://webcams.windy.com https://embed.cdn-surfline.com; media-src https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuck Surfline · Sydney · v1.25</title>
+<link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://camstills.cdn-surfline.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #edf2f5; --card: #ffffff; --ink: #10242f; --muted: #5d7381; --line: #dbe4ea; --soft: #f4f8fa;
+  --accent: #0b7ea6; --accent-ink: #ffffff; --radius: 14px; --font: 'Outfit', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --vp: #9aa4ab; --p: #e2544c; --pf: #f0973a; --f: #c8b42c; --fg: #56ad5c; --g: #1d9d8c; --e: #7b5bd6;
+  --shark-alert: #c62f2a; --shark-warn: #d98a1c; --shark-ok: #3a8f6b;
+  --pattern: none;
+  --water: #bcdcef; --land: #efe7d2; --coast: #1f5f80; --land-ink: #2a2a22;
+}
+body.pink {
+  --bg: #fff1f6; --card: #ffffff; --ink: #5b2242; --muted: #a0577c; --line: #ffd3e5; --soft: #fff6fa;
+  --accent: #ff5fa2; --accent-ink: #ffffff; --radius: 22px; --font: 'Fredoka', system-ui, sans-serif;
+  --water: #ffd2e6; --land: #fff7fb; --coast: #e0478a; --land-ink: #5b2242;
+  --vp: #c7b3bf; --p: #ff7d8d; --pf: #ffab6e; --f: #f1cd57; --fg: #8fd49a; --g: #6fcfc3; --e: #b28cff;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M16 22c-2-4-8-3-8 1 0 4 8 8 8 8s8-4 8-8c0-4-6-5-8-1z' fill='%23ffd6e7'/%3E%3Ccircle cx='48' cy='46' r='2.2' fill='%23ffc2db'/%3E%3Cpath d='M46 12l1.2 2.8 2.8 1.2-2.8 1.2L46 20l-1.2-2.8L42 16l2.8-1.2z' fill='%23ffcfe3'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg) var(--pattern); color: var(--ink); font: 15px/1.45 var(--font); transition: background-color .3s, color .3s; }
+a { color: var(--accent); }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 14px 40px; }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+.brand { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; }
+.brand h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; font-weight: 700; }
+.brand .sub { color: var(--muted); font-size: 14px; }
+.brand .deco { display: none; color: var(--accent); }
+body.pink .brand .deco { display: inline; }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); user-select: none; cursor: pointer; }
+.switch input { display: none; }
+.switch .track { width: 40px; height: 22px; border-radius: 22px; background: var(--line); position: relative; transition: background .2s; }
+.switch .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s; }
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { left: 21px; }
+.iconbtn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 6px 10px; }
+.status { font-size: 12px; color: var(--muted); padding: 8px 0 0; min-height: 26px; }
+
+/* picker */
+.picker { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip .x { margin-left: 6px; opacity: .7; }
+.chip.add { border-style: dashed; color: var(--muted); }
+.addform { display: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 6px 0 10px; gap: 8px; flex-wrap: wrap; align-items: end; }
+.addform.open { display: flex; }
+.addform label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+.addform input, .addform select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); }
+
+/* leaderboard */
+.board { padding: 4px 0 8px; }
+.board .item { flex: 0 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.board .rank { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+.board .nm { font-weight: 600; }
+.board .shk { color: var(--shark-alert); font-size: 13px; }
+
+/* score pill */
+.score { display: inline-flex; align-items: baseline; gap: 6px; border-radius: 10px; padding: 3px 9px; color: #fff; font-weight: 600; white-space: nowrap; }
+.score b { font-family: var(--mono); font-size: 16px; }
+.score small { font-size: 12px; font-weight: 500; opacity: .95; }
+.lv-VERY_POOR { background: var(--vp); } .lv-POOR { background: var(--p); } .lv-POOR_TO_FAIR { background: var(--pf); }
+.lv-FAIR { background: var(--f); color: #2b2600; } .lv-FAIR_TO_GOOD { background: var(--fg); } .lv-GOOD { background: var(--g); } .lv-EPIC { background: var(--e); }
+.lv-NONE { background: var(--line); color: var(--muted); }
+
+/* beach card */
+.beach { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin: 14px 0; overflow: hidden; }
+body.pink .beach { box-shadow: 0 6px 18px rgba(255, 95, 162, .12); }
+.bhead { display: flex; align-items: center; gap: 10px; padding: 14px 16px 8px; flex-wrap: wrap; }
+.bhead h2 { margin: 0; font-size: 21px; flex: 1; letter-spacing: -.01em; }
+body.pink .bhead h2::after { content: ' ♡'; color: var(--accent); }
+.shark { margin: 0 16px 10px; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; border: 1px solid transparent; }
+.shark.alert { background: color-mix(in srgb, var(--shark-alert) 12%, var(--card)); border-color: color-mix(in srgb, var(--shark-alert) 40%, transparent); }
+.shark.warn { background: color-mix(in srgb, var(--shark-warn) 12%, var(--card)); border-color: color-mix(in srgb, var(--shark-warn) 35%, transparent); }
+.shark.ok { background: var(--soft); color: var(--muted); }
+.shark .lead { font-weight: 600; }
+.shark.alert .lead { color: var(--shark-alert); } .shark.warn .lead { color: var(--shark-warn); } .shark.ok .lead { color: var(--shark-ok); }
+.shark ul { margin: 4px 0 0; padding-left: 18px; }
+.shark li { margin: 2px 0; }
+.livebtn { display: block; margin: 0 16px 10px; padding: 10px 14px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; text-align: center; }
+.shark details { margin-top: 4px; } .shark summary { cursor: pointer; font-weight: 600; font-size: 12.5px; }
+.cams { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scroll-snap-type: x mandatory; }
+.cam { flex: 0 0 min(440px, 86%); scroll-snap-align: start; }
+.cam .frame { position: relative; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: #1b2a33; }
+.cam iframe, .cam img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; display: block; }
+.cam .cap { font-size: 12px; color: var(--muted); padding: 4px 2px 0; display: flex; justify-content: space-between; gap: 8px; }
+.nocam { margin: 0 16px 12px; padding: 14px; border-radius: 10px; background: var(--soft); color: var(--muted); font-size: 13.5px; }
+.now { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; padding: 0 16px 12px; }
+.metric { background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+.metric .k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.metric .v { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.metric .s { font-size: 12px; color: var(--muted); }
+.arrow { width: 16px; height: 16px; flex: 0 0 16px; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--line); color: var(--ink); font-weight: 500; }
+.tag.offshore { background: color-mix(in srgb, var(--g) 22%, transparent); }
+.tag.onshore { background: color-mix(in srgb, var(--p) 22%, transparent); }
+.sources { padding: 0 16px 12px; display: grid; gap: 6px; }
+.src { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.src .who { flex: 0 0 74px; color: var(--muted); font-size: 12px; padding-top: 4px; }
+.src .what { flex: 1; min-width: 0; }
+.src .note { color: var(--muted); font-size: 12.5px; font-style: italic; margin-top: 2px; }
+.tabs { display: grid; grid-template-columns: repeat(7, minmax(64px, 1fr)); gap: 6px; padding: 12px 16px 4px; border-top: 1px solid var(--line); overflow-x: auto; }
+.tab { border: 1px solid var(--line); background: color-mix(in srgb, var(--tc) 14%, var(--card)); color: var(--ink); padding: 7px 4px 6px; border-radius: 10px; font-weight: 500; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; border-top: 4px solid var(--tc); transition: transform .1s; }
+.tab .tday { font-weight: 600; font-size: 13px; }
+.tab .tdate { font-size: 11px; color: var(--muted); }
+.tab:hover { transform: translateY(-1px); }
+.tab.on { border: 2px solid var(--accent); border-top: 4px solid var(--tc); background: color-mix(in srgb, var(--accent) 12%, var(--card)); box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 30%, transparent); }
+.tab.on .tday::before { content: '▸ '; color: var(--accent); }
+.day { padding: 6px 16px 14px; overflow-x: auto; }
+.best { font-size: 13px; color: var(--muted); padding: 4px 0 8px; }
+table.fc { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.fc th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+table.fc td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+table.fc tr.past td { opacity: .45; }
+table.fc td.t { font-family: var(--mono); font-size: 12.5px; }
+.dirc { display: inline-flex; align-items: center; gap: 4px; }
+.bar { display: inline-block; height: 8px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+.links { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 16px 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.muted { color: var(--muted); }
+.err { color: var(--p); }
+
+/* feedback */
+.feedback { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-top: 18px; }
+.feedback h2 { margin: 0 0 8px; font-size: 18px; }
+.feedback textarea { width: 100%; min-height: 90px; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--ink); resize: vertical; }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 9px 16px; font-weight: 600; margin-top: 8px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+footer { color: var(--muted); font-size: 12px; margin-top: 22px; line-height: 1.6; }
+
+/* toolbar */
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 0 6px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+.seg button { border: 0; background: none; color: var(--muted); padding: 6px 12px; font-weight: 500; }
+.seg button.on { background: var(--accent); color: var(--accent-ink); }
+.toolbar select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); max-width: 200px; }
+.favfilter { font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+/* favourites */
+.star { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--line); padding: 0 2px; }
+.star.on { color: #f2b01e; }
+body.pink .star.on { color: var(--accent); }
+.chip .fav { color: #f2b01e; margin-right: 3px; }
+.chip.on .fav { color: inherit; }
+
+/* cams: tap to stream */
+.cam .frame { cursor: pointer; }
+a.frame { display: block; color: inherit; text-decoration: none; }
+.cam .badge { position: absolute; left: 8px; top: 8px; z-index: 2; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; letter-spacing: .03em; }
+.cam .badge.live { background: #d93a3a; }
+.cam .play { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; background: linear-gradient(transparent 60%, rgba(0,0,0,.35)); }
+.cam .play span { width: 54px; height: 54px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
+.cam .play span::after { content: ''; border-left: 17px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin-left: 5px; }
+.viewer { position: fixed; inset: 0; z-index: 50; background: rgba(5,12,18,.88); display: none; align-items: center; justify-content: center; padding: 16px; }
+.viewer.open { display: flex; }
+.viewer .box { width: min(1000px, 100%); }
+.viewer .vframe { position: relative; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; }
+.viewer .vframe img, .viewer .vframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
+.viewer .vbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: #dfe8ee; font-size: 13px; padding-top: 10px; }
+.viewer .vbar .grow { flex: 1 1 220px; }
+.viewer .vbtn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 600; text-decoration: none; }
+.viewer .vclose { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; }
+
+/* tide */
+.tideline { font-size: 13px; color: var(--muted); padding: 0 0 8px; }
+.tideline b { color: var(--ink); font-weight: 600; }
+.tidefit { font-size: 11px; padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+.tidefit.yes { background: color-mix(in srgb, var(--g) 22%, transparent); }
+.tidefit.no { background: color-mix(in srgb, var(--pf) 25%, transparent); }
+.guide { margin: 0 16px 12px; font-size: 13px; background: var(--soft); border-radius: 10px; padding: 8px 12px; }
+.guide .muted { font-size: 12px; }
+
+.tidegraph { margin: 2px 0 10px; }
+.tidegraph svg { width: 100%; height: auto; display: block; background: var(--soft); border-radius: 10px; }
+.tlegend { font-size: 11.5px; color: var(--muted); padding-top: 4px; }
+.tlegend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+.tlegend .sw.good { background: color-mix(in srgb, var(--g) 45%, transparent); }
+.tlegend .sw.night { background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.gauge { width: 100%; height: auto; display: block; margin: 4px 0 2px; }
+.compass { width: 58px; height: 58px; display: block; margin: 2px 0; }
+.metric .v small { font-size: 12px; color: var(--muted); font-weight: 500; }
+.now { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+.atline { padding: 0 16px 12px; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.linkbtn { border: 0; background: none; color: var(--accent); padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+td.t .linkbtn { color: var(--ink); text-decoration: none; font-family: var(--mono); font-size: 12.5px; }
+table.fc tr.picked td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.tab .tdot { display: inline-block; margin-left: 0; min-width: 22px; text-align: center; padding: 0 4px; border-radius: 6px; font: 600 11px var(--mono); color: #fff; }
+.tab.wk { font-weight: 600; }
+.tidegraph svg .pick { cursor: crosshair; }
+.hourslider { width: 100%; margin: 6px 0 0; accent-color: var(--accent); }
+.guide details { margin-top: 4px; }
+.pickbanner { margin: 0 16px 8px; padding: 7px 12px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; }
+.now.picked .metric { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 7%, var(--soft)); }
+table.fc tr.picked td { background: color-mix(in srgb, var(--accent) 18%, transparent) !important; font-weight: 600; }
+table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.sz { font-size: 11px; }
+/* week dashboard */
+.week { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin: 6px 0 4px; overflow-x: auto; }
+.week table { border-collapse: separate; border-spacing: 4px 4px; width: 100%; min-width: 560px; }
+.week th { font-size: 12px; color: var(--muted); font-weight: 500; text-align: center; padding: 0 2px; }
+.week th span { display: block; color: var(--ink); font-weight: 600; font-size: 12.5px; }
+.week th small { font-size: 10.5px; }
+.week th.wk span { color: var(--accent); }
+.week .bn { text-align: left; white-space: nowrap; font-size: 13.5px; }
+.week .bn a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.week .nowc { text-align: center; }
+.cellnum { display: inline-block; min-width: 24px; padding: 2px 5px; border-radius: 7px; color: #fff; font: 600 12px var(--mono); }
+.daycell { cursor: pointer; border-radius: 8px; padding: 3px; background: var(--soft); text-align: center; position: relative; }
+.daycell:hover { outline: 2px solid var(--accent); }
+.daycell .segs { display: flex; gap: 2px; height: 18px; }
+.daycell .segs i { flex: 1; border-radius: 4px; }
+.daycell .dnum { font: 600 11px var(--mono); color: var(--ink); }
+.wlegend { font-size: 11.5px; color: var(--muted); padding: 6px 2px 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.wlegend span { display: inline-flex; align-items: center; gap: 4px; }
+.wlegend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+/* side rail + mobile strip */
+.rail { position: fixed; right: 10px; top: 120px; z-index: 9; display: none; flex-direction: column; gap: 4px; max-height: calc(100vh - 140px); overflow-y: auto; }
+.rail a { font-size: 12.5px; text-decoration: none; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; white-space: nowrap; text-align: right; }
+.rail a.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.strip { position: sticky; top: 52px; z-index: 8; display: none; gap: 6px; overflow-x: auto; padding: 6px 0; background: var(--bg); }
+.strip a { flex: 0 0 auto; font-size: 13px; text-decoration: none; color: var(--muted); border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 10px; }
+.strip a.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+@media (min-width: 1240px) { .rail { display: flex; } }
+@media (max-width: 1239px) { .strip { display: flex; } }
+.beach { scroll-margin-top: 110px; }
+
+/* map */
+.mapwrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 10px 0; }
+.mapwrap .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mapwrap .panel svg { width: 100%; height: auto; max-height: 64vh; display: block; }
+.mapwrap .ptitle { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 0 4px 2px; }
+.map-beach text.nm { font: 600 13px var(--font); fill: var(--land-ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; }
+.map-beach text.sc { font: 700 11px var(--mono); fill: #fff; }
+@media (max-width: 700px) { .mapwrap .panels { grid-template-columns: 1fr; } .mapwrap .panel svg { max-height: 58vh; width: auto; max-width: 100%; margin: 0 auto; } }
+
+.mapwrap .hint { font-size: 12.5px; color: var(--muted); text-align: center; padding-top: 6px; }
+.map-beach { cursor: pointer; }
+.map-beach:hover circle.dot { stroke: var(--ink); stroke-width: 2; }
+@media (max-width: 560px) {
+  .brand .sub { display: none; }
+  .switch .lbl { display: none; }
+  .bhead h2 { font-size: 19px; }
+  table.fc .wide { display: none; }
+  table.fc td, table.fc th { padding: 7px 4px; }
+  table.fc .score b ~ small { display: none; }
+  table.fc { font-size: 12px; }
+  table.fc .score { padding: 2px 6px; }
+  table.fc .tag { display: block; width: max-content; margin-top: 2px; }
+  table.fc .sd { display: flex; margin-top: 2px; }
+  table.fc .muted { display: none; }
+  .day { padding-left: 10px; padding-right: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.25</span><span class="deco">♡</span></div>
+  <label class="switch" title="Pink mode"><input type="checkbox" id="pink"><span class="track"></span><span class="lbl">Pink mode</span></label>
+  <button class="iconbtn" id="fbTop" title="Send feedback">💬 Feedback</button>
+  <button class="iconbtn" id="refresh" title="Refresh">↻</button>
+</div></div>
+
+<div class="wrap">
+  <div class="status" id="status"></div>
+  <div class="picker" id="picker"></div>
+  <div class="addform" id="addform">
+    <label>Name <input id="cName" size="14" placeholder="e.g. Long Reef"></label>
+    <label>Latitude <input id="cLat" size="9" placeholder="-33.74"></label>
+    <label>Longitude <input id="cLon" size="9" placeholder="151.31"></label>
+    <label>Beach faces
+      <select id="cFace"><option value="0">N</option><option value="45">NE</option><option value="90" selected>E</option><option value="135">SE</option><option value="180">S</option><option value="225">SW</option><option value="270">W</option><option value="315">NW</option></select></label>
+    <label>Surfline spot ID (optional) <input id="cSl" size="25" placeholder="24 characters from the URL"></label>
+    <label>Cam image or embed URL (optional) <input id="cCam" size="30"></label>
+    <label>Cam type <select id="cCamType"><option value="still">image</option><option value="iframe">embed</option></select></label>
+    <button class="btn" id="cAdd" style="margin:0">Add beach</button>
+  </div>
+  <div class="toolbar">
+    <div class="seg" id="viewseg"><button data-view="list" class="on">Beaches</button><button data-view="map">Coast map</button><button data-view="feedback">Feedback</button></div>
+    <select id="jump"><option value="">Jump to beach…</option></select>
+    <div class="seg" id="unitseg"><button data-unit="ft">ft</button><button data-unit="m">m</button></div>
+    <label class="favfilter"><input type="checkbox" id="favonly"> ★ Favourites only</label>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="strip" id="strip"></div>
+  <div id="mapview" style="display:none"></div>
+  <main id="beaches"></main>
+
+  <section class="feedback" id="fbview">
+    <h2>Feedback</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Only the app owner sees this. Rating off? Cam broken? Want a beach added? Say so here.</p>
+    <input type="text" id="fbWebsite" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
+    <textarea id="fbText" maxlength="1000" placeholder="Rating wrong? Cam broken? Want a new beach? Tell me here."></textarea>
+    <button class="btn" id="fbSend">Send</button> <span class="muted" id="fbStatus"></span>
+  </section>
+
+  <footer>
+    <b>Stay safe:</b> ratings and alerts are a guide, not a safety call. Check conditions with lifeguards, swim and surf within your ability (Bronte and Tamarama rip hard), and use the SharkSmart app for live shark alerts.<br><br>
+    Forecast data: Open-Meteo (swell and wind models). Our rating uses Surfline's general idea of good surf: about 3–6 ft, 10 s+ period, offshore or light wind, adjusted for each beach's swell exposure.
+    Surfline and Swellnet ratings are theirs. Shark alerts come from NSW SharkSmart: tagged shark listening stations, Surf Life Saving drones, lifeguard reports and SMART drumlines. They show what has been detected, not what is in the water now, so always check the lifeguards and the SharkSmart app.
+    Cams: Surfline (embeds and stills), Randwick City Council, Sutherland Shire Council, Stewart House.
+  </footer>
+</div>
+
+<nav class="rail" id="rail"></nav>
+<div class="viewer" id="viewer"><div class="box">
+  <div class="vframe" id="vframe"></div>
+  <div class="vbar"><span class="grow" id="vtitle"></span><a class="vbtn" id="vlive" target="_blank" rel="noopener">Watch live stream ↗</a><button class="vclose" id="vclose">Close</button></div>
+</div></div>
+
+<script>
+// ===== SETTINGS =====
+var APP_VERSION = '1.25';  // bump on every change (also in <title> and header)
+// Paste your Apps Script web app URL here (ends in /exec) to switch on Surfline, Swellnet, shark alerts and feedback.
+// Not needed when the page is opened from the Apps Script link itself.
+var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbw9kSCjHAzsCbHXbeRdQ_I1DxCj6Ievt75nTKeWy2VzNtyfhuAoQ0tElRaePnu2xSvUJA/exec';
+
+var SL_STILL = 'https://camstills.cdn-surfline.com/ap-southeast-2/';
+var RW_THUMB = 'https://randwickcc-thumb.secdn.net/randwickcc-channel/play/';
+var RW_PAGE  = 'https://www.randwick.nsw.gov.au/facilities-and-recreation/beaches-and-coast/beaches/';
+var SL_PAGE  = 'https://www.surfline.com/surf-report/';
+var SN_STILL = 'https://static.swellnet.com/images/surfcams/';
+var SN_CAM = 'https://www.swellnet.com/surfcams/australia/new-south-wales/';
+
+var SWELLNET = {
+  eastern: 'https://www.swellnet.com/forecasts/australia/new-south-wales/sydney-eastern-beaches',
+  northern: 'https://www.swellnet.com/forecasts/australia/new-south-wales/sydney-northern-beaches',
+  southern: 'https://www.swellnet.com/forecasts/australia/new-south-wales/sydney-southern-beaches'
+};
+
+// swell: [from, to] swell directions (deg, where it comes FROM) the beach likes; offshore: wind (FROM) that blows straight offshore.
+// Angles follow Surfline's "best conditions" for each spot where it publishes them.
+// tide: preferred tide band — 'low', 'low-mid', 'mid', 'mid-high', 'high', 'all' or null (no reliable info). tideSrc: what each source says.
+// cams: type 'embed' = plays live in the page; 'still' = snapshot that opens a near-live viewer, with `live` = where the real stream is.
+var SLP = function (slug, id) { return SL_PAGE + slug + '/' + id; };
+var BEACHES = [
+  { id:'maroubra', liveCam:{ url:'https://www.randwick.nsw.gov.au/facilities-and-recreation/explore-randwick-city/beach-cams#maroubra', name:'Randwick Council cam' }, name:'Maroubra', def:true, lat:-33.9486, lon:151.2572, sl:'5842041f4e65fad6a7708bf5', swellnet:'eastern', swell:[45,135], offshore:270,
+    tide:'mid-high', tideSrc:'Surfline: mid to high. Wannasurf and surf-forecast give no tide note.',
+    cams:[{type:'still', t:'Maroubra · Swellnet', src:SN_STILL+'maroubra.jpg?width=640', live:SN_CAM+'maroubra', liveName:'Swellnet (free)'},
+            {type:'still', t:'Maroubra · Surfline', src:SL_STILL+'au-maroubra/latest_small.jpg', live:SLP('maroubra','5842041f4e65fad6a7708bf5'), liveName:'Surfline (free cam)'},
+           {type:'still', t:'South Maroubra · Surfline', src:SL_STILL+'au-southmaroubra/latest_small.jpg', live:SLP('maroubra','5842041f4e65fad6a7708bf5'), liveName:'Surfline (free cam)'},
+           {type:'still', t:'Maroubra North · Council', src:RW_THUMB+'maroubra_north/thumbnail.jpg', live:RW_PAGE+'maroubra-beach#livestream', liveName:'Randwick Council'},
+           {type:'still', t:'Maroubra South · Council', src:RW_THUMB+'maroubra_south/thumbnail.jpg', live:'https://brasurf.com.au/cam/maroubrasouth', liveName:'Brasurf'} ] },
+  { id:'curlcurl', name:'Curl Curl', def:true, lat:-33.7733, lon:151.2933, sl:'5842041f4e65fad6a7708bfb', swellnet:'northern', swell:[45,180], offshore:270,
+    tide:'all', tideSrc:'Surfline: all tides. Wannasurf: all tides (North Curl Curl best on a falling tide).',
+    cams:[ {type:'still', t:'Curl Curl · Surfline', src:SL_STILL+'au-curlcurl/latest_small.jpg', live:SLP('curl-curl','5842041f4e65fad6a7708bfb'), liveName:'Surfline (premium)'},
+           {type:'still', t:'South Curl Curl · Surfline', src:SL_STILL+'au-curlcurlsouth/latest_small.jpg', live:SLP('curl-curl','5842041f4e65fad6a7708bfb'), liveName:'Surfline (premium)'},
+           {type:'still', t:'North Curl Curl · Surfline', src:SL_STILL+'au-curlcurlnorth/latest_small.jpg', live:SLP('curl-curl','5842041f4e65fad6a7708bfb'), liveName:'Surfline (premium)'} ] },
+  { id:'monavale', name:'Mona Vale', def:true, lat:-33.685, lon:151.311, sl:'584204204e65fad6a77093d8', swellnet:'northern', swell:[45,180], offshore:258,
+    tide:'mid', tideSrc:'Surfline: mid tide. Wannasurf: mid tide, rising.',
+    cams:[ {type:'still', t:'Mona Vale · Surfline', src:SL_STILL+'au-monavale/latest_small.jpg', live:SLP('mona-vale','584204204e65fad6a77093d8'), liveName:'Surfline (premium)'},
+           {type:'still', t:'South Mona Vale · Surfline', src:SL_STILL+'au-southmonavale/latest_small.jpg', live:SLP('mona-vale','584204204e65fad6a77093d8'), liveName:'Surfline (premium)'} ] },
+  { id:'bronte', name:'Bronte', def:true, lat:-33.9040, lon:151.2690, sl:'584204204e65fad6a77093ef', swellnet:'eastern', swell:[80,150], offshore:270, cams:[],
+    tide:'high', tideSrc:'surf-forecast: best around high tide. Wannasurf (Bronte Reef): high tide only, rising.',
+    nocam:'No working public cam for Bronte. Bondi\'s cams are the closest look.' },
+  { id:'bondi', name:'Bondi', def:true, lat:-33.8922, lon:151.2779, sl:'5842041f4e65fad6a7708bf8', swellnet:'eastern', swell:[45,180], offshore:300,
+    tide:'mid', tideSrc:'Surfline: mid to high. surf-forecast: mid tide, rising. Wannasurf: low to mid (South Bondi: all tides). Mid is where they overlap.',
+    cams:[{type:'embed', t:'North Bondi · Bondi Surf Bathers', src:'https://ipcamlive.com/player/player.php?alias=646f0edf4f480&autoplay=1', live:'https://webcams.windy.com/webcams/stream/1721795690', poster:SN_STILL+'bondi.jpg?width=640'},
+           {type:'still', t:'Bondi · Swellnet', src:SN_STILL+'bondi.jpg?width=640', live:SN_CAM+'bondi', liveName:'Swellnet (free)'},
+            {type:'still', t:'Bondi Beach · Surfline', src:SL_STILL+'au-bondibeach/latest_small.jpg', live:SLP('bondi-beach','5842041f4e65fad6a7708bf8'), liveName:'Surfline (free cam)'},
+           {type:'still', t:'North Bondi · Surfline', src:SL_STILL+'au-northbondi/latest_small.jpg', live:'https://northbondisurfclub.com/webcam/', liveName:'North Bondi SLSC'},
+           {type:'still', t:'Ramp 2 & 3 · Surfline', src:SL_STILL+'au-bondiramp2/latest_small.jpg', live:SLP('bondi-beach','5842041f4e65fad6a7708bf8'), liveName:'Surfline (free cam)'} ] },
+  { id:'tamarama', name:'Tamarama', lat:-33.9009, lon:151.2711, sl:'584204204e65fad6a77093eb', swellnet:'eastern', swell:[80,150], offshore:270, cams:[],
+    tide:'low-mid', tideSrc:'Wannasurf (Tamarama Reef): low to mid, rising. No other source.',
+    nocam:'No working public cam for Tamarama.' },
+  { id:'clovelly', liveCam:{ url:'https://www.randwick.nsw.gov.au/facilities-and-recreation/explore-randwick-city/beach-cams#clovelly', name:'Randwick Council cam' }, name:'Clovelly', lat:-33.918, lon:151.263, sl:'584204204e65fad6a77093f0', swellnet:'eastern', swell:[70,130], offshore:270,
+    tide:null, tideSrc:'None of Surfline, surf-forecast or Wannasurf publish tide guidance for Clovelly.',
+    cams:[ {type:'still', t:'Clovelly East · Council', src:RW_THUMB+'clovelly_east/thumbnail.jpg', live:RW_PAGE+'clovelly-beach', liveName:'Randwick Council'},
+           {type:'still', t:'Clovelly West · Council', src:RW_THUMB+'clovelly_west/thumbnail.jpg', live:RW_PAGE+'clovelly-beach', liveName:'Randwick Council'} ] },
+  { id:'coogee', liveCam:{ url:'https://www.randwick.nsw.gov.au/facilities-and-recreation/explore-randwick-city/beach-cams#coogee', name:'Randwick Council cam' }, name:'Coogee', lat:-33.921, lon:151.258, sl:'584204204e65fad6a77093ee', swellnet:'eastern', swell:[70,140], offshore:270,
+    tide:'mid-high', tideSrc:'surf-forecast: mid tide, rising. Wannasurf: mid to high.',
+    cams:[ {type:'still', t:'Coogee · Council', src:RW_THUMB+'coogee_beach/thumbnail.jpg', live:RW_PAGE+'coogee-beach', liveName:'Randwick Council'},
+           {type:'still', t:'Coogee East · Council', src:RW_THUMB+'coogee_beach_east/thumbnail.jpg', live:RW_PAGE+'coogee-beach', liveName:'Randwick Council'} ] },
+  { id:'cronulla', liveCam:{ url:'https://www.sutherlandshire.nsw.gov.au/play-and-explore/beaches-and-waterways/beach-webcams', name:'Sutherland Shire Council cams' }, name:'Cronulla', lat:-34.0516, lon:151.1565, sl:'5842041f4e65fad6a7708bf6', swellnet:'southern', swell:[60,160], offshore:300,
+    tide:'mid-high', tideSrc:'Surfline: mid to high. Wannasurf: all tides.',
+    // Surfline's Cronulla video embeds only play on Sutherland Shire Council's own page (they 403 anywhere else),
+    // so show the free snapshots here and send 'watch live' to the council page.
+    cams:[{type:'still', t:'Cronulla · Surfline', src:SL_STILL+'au-cronulla/latest_small.jpg', live:'https://www.sutherlandshire.nsw.gov.au/play-and-explore/beaches-and-waterways/beach-webcams', liveName:'Sutherland Shire Council (free)'},
+           {type:'still', t:'Elouera · Surfline', src:SL_STILL+'au-elouera/latest_small.jpg', live:'https://www.sutherlandshire.nsw.gov.au/play-and-explore/beaches-and-waterways/beach-webcams', liveName:'Sutherland Shire Council (free)'},
+           {type:'still', t:'Wanda · Surfline', src:SL_STILL+'au-wandaoverview/latest_small.jpg', live:'https://www.sutherlandshire.nsw.gov.au/play-and-explore/beaches-and-waterways/beach-webcams', liveName:'Sutherland Shire Council (free)'},
+           {type:'still', t:'Cronulla beaches · Swellnet', src:SN_STILL+'cronulla-beaches.jpg?width=640', live:SN_CAM+'cronulla-beaches', liveName:'Swellnet (free)'} ] },
+  { id:'manly', liveCam:{ url:'https://www.swellnet.com/surfcams/australia/new-south-wales/manly', name:'Swellnet free cam' }, name:'Manly', lat:-33.797, lon:151.290, sl:'584204204e65fad6a77093e3', swellnet:'northern', swell:[80,160], offshore:270,
+    tide:'all', tideSrc:'Wannasurf (Queenscliff end): all tides. Surfline and surf-forecast give no tide note.',
+    cams:[{type:'still', t:'Manly · Swellnet', src:SN_STILL+'manly.jpg?width=640', live:SN_CAM+'manly', liveName:'Swellnet (free)'},
+            {type:'still', t:'Manly overview · Surfline', src:SL_STILL+'au-manlybeachoverview/latest_small.jpg', live:SLP('manly-south-steyne','584204204e65fad6a77093e3'), liveName:'Surfline (free cam)'} ] },
+  { id:'freshwater', name:'Freshwater', lat:-33.782, lon:151.292, sl:'584204204e65fad6a77093e0', swellnet:'northern', swell:[90,158], offshore:303,
+    tide:'mid-high', tideSrc:'Surfline: all tides. Wannasurf: mid to high, rising.',
+    cams:[ {type:'still', t:'Freshwater · Surfline', src:SL_STILL+'au-freshwater/latest_small.jpg', live:SLP('freshwater','584204204e65fad6a77093e0'), liveName:'Surfline (premium)'} ] },
+  { id:'deewhy', name:'Dee Why', lat:-33.7517, lon:151.2986, sl:'5842041f4e65fad6a7708bfa', swellnet:'northern', swell:[45,180], offshore:260,
+    tide:'all', tideSrc:'Wannasurf: all tides. Surfline\'s Dee Why spot (the point) prefers mid tide.',
+    cams:[ {type:'still', t:'Dee Why · Surfline', src:SL_STILL+'au-deewhy/latest_small.jpg', live:SLP('dee-why','5842041f4e65fad6a7708bfa'), liveName:'Surfline (free cam)'} ] },
+  { id:'narrabeen', liveCam:{ url:'https://www.swellnet.com/surfcams/australia/new-south-wales/narrabeen', name:'Swellnet free cam' }, name:'North Narrabeen', lat:-33.7096, lon:151.3036, sl:'5842041f4e65fad6a7708bfc', swellnet:'northern', swell:[45,158], offshore:281,
+    tide:'low-mid', tideSrc:'Surfline: low to mid. Wannasurf (the point): all tides.',
+    cams:[{type:'still', t:'Narrabeen · Swellnet', src:SN_STILL+'narrabeen.jpg?width=640', live:SN_CAM+'narrabeen', liveName:'Swellnet (free)'},
+            {type:'still', t:'Narrabeen · Surfline', src:SL_STILL+'au-narrabeen/latest_small.jpg', live:SLP('narrabeen','5842041f4e65fad6a7708bfc'), liveName:'Surfline (free cam)'},
+           {type:'still', t:'Mid Narrabeen · Surfline', src:SL_STILL+'au-narrabeenmid/latest_small.jpg', live:SLP('narrabeen','5842041f4e65fad6a7708bfc'), liveName:'Surfline (free cam)'} ] },
+  { id:'palmbeach', name:'Palm Beach', lat:-33.595, lon:151.325, sl:'584204204e65fad6a77093ce', swellnet:'northern', swell:[45,158], offshore:270,
+    tide:'mid', tideSrc:'Surfline: mid tide. No other source.',
+    cams:[ {type:'still', t:'Palm Beach · Surfline', src:SL_STILL+'au-palmbeachnsw/latest_small.jpg', live:SLP('palm-beach','584204204e65fad6a77093ce'), liveName:'Surfline (premium)'} ] }
+];
+
+var PAGE_T0 = Date.now();
+// ===== STORAGE =====
+var LS = { sel: 'surfcheck_selected', custom: 'surfcheck_custom', pink: 'surfcheck_pink', fav: 'surfcheck_favs', favonly: 'surfcheck_favonly' };
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function favs() { return lsGet(LS.fav, []); }
+function isFav(id) { return favs().indexOf(id) >= 0; }
+function toggleFav(id) { var f = favs(), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else f.push(id); lsSet(LS.fav, f); }
+function allBeaches() {
+  var list = BEACHES.concat(lsGet(LS.custom, [])), f = favs();
+  // favourites first, otherwise keep north/south order of the list
+  return list.map(function (b, i) { return { b: b, i: i }; })
+    .sort(function (x, y) { return (f.indexOf(y.b.id) >= 0) - (f.indexOf(x.b.id) >= 0) || x.i - y.i; })
+    .map(function (x) { return x.b; });
+}
+function selectedIds() { return lsGet(LS.sel, null) || BEACHES.filter(function (b) { return b.def; }).map(function (b) { return b.id; }); }
+function selectedBeaches() {
+  var s = selectedIds(), favOnly = lsGet(LS.favonly, false);
+  return allBeaches().filter(function (b) { return s.indexOf(b.id) >= 0 && (!favOnly || isFav(b.id)); });
+}
+function beachById(id) { return allBeaches().filter(function (b) { return b.id === id; })[0]; }
+
+// ===== RATING (tweak here) =====
+var LEVELS = [[1.5,'VERY_POOR','Very poor'],[3,'POOR','Poor'],[4.5,'POOR_TO_FAIR','Poor–fair'],[6,'FAIR','Fair'],[7.5,'FAIR_TO_GOOD','Fair–good'],[9,'GOOD','Good'],[99,'EPIC','Epic']];
+var SL_NAMES = { VERY_POOR:'Very poor', POOR:'Poor', POOR_TO_FAIR:'Poor–fair', FAIR:'Fair', FAIR_TO_GOOD:'Fair–good', GOOD:'Good', EPIC:'Epic', FLAT:'Flat', NONE:'—' };
+var TIDE_BANDS = { 'low': [0, 0.4], 'low-mid': [0, 0.65], 'mid': [0.3, 0.7], 'mid-high': [0.35, 1], 'high': [0.6, 1], 'all': [0, 1] };
+var TIDE_WORDS = { 'low': 'Low', 'low-mid': 'Low to mid', 'mid': 'Mid', 'mid-high': 'Mid to high', 'high': 'High', 'all': 'All tides' };
+function level(x) { for (var i = 0; i < LEVELS.length; i++) if (x < LEVELS[i][0]) return LEVELS[i]; return LEVELS[LEVELS.length - 1]; }
+function angleDiff(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+function norm(a) { return ((a % 360) + 360) % 360; }
+function inWindow(dir, w) { var a = norm(w[0]), b = norm(w[1]); dir = norm(dir); return a <= b ? (dir >= a && dir <= b) : (dir >= a || dir <= b); }
+function exposure(dir, w) {
+  if (dir == null) return 0.5;
+  if (inWindow(dir, w)) return 1;
+  var off = Math.min(angleDiff(dir, w[0]), angleDiff(dir, w[1]));
+  return off <= 30 ? 0.7 : off <= 60 ? 0.4 : 0.2;
+}
+function faceFt(r, b) {
+  if (r.hs == null) return null;
+  var pf = Math.min(1.3, Math.max(0.8, 0.6 + 0.04 * (r.tp || 8)));
+  return r.hs * 3.28 * pf * exposure(r.dir, b.swell);
+}
+function sizeScore(ft) {
+  if (ft == null) return 0;
+  if (ft < 1) return 0.05; if (ft < 2) return 0.2 + 0.25 * (ft - 1); if (ft < 3) return 0.45 + 0.3 * (ft - 2);
+  if (ft < 4) return 0.85; if (ft <= 6) return 1; if (ft <= 10) return 0.9; if (ft <= 14) return 0.65; return 0.4;
+}
+function periodScore(t) { if (!t) return 0.3; return t < 6 ? 0.2 : t < 7 ? 0.35 : t < 8 ? 0.55 : t < 9 ? 0.7 : t < 11 ? 0.9 : 1; }
+function windScore(ws, wd, off) {
+  if (ws == null) return 0.5;
+  if (ws < 4) return 0.95;
+  var d = angleDiff(wd, off);
+  if (d <= 45) return ws <= 15 ? 1 : ws <= 25 ? 0.75 : 0.5;
+  if (d <= 90) return ws <= 8 ? 0.85 : ws <= 15 ? 0.6 : 0.4;
+  if (d <= 135) return ws <= 6 ? 0.7 : ws <= 12 ? 0.4 : 0.2;
+  return ws <= 6 ? 0.6 : ws <= 10 ? 0.35 : 0.1;
+}
+function tideScore(r, b) {
+  if (!b.tide || !r || r.tf == null) return 1;
+  var band = TIDE_BANDS[b.tide], f = r.tf;
+  if (f >= band[0] && f <= band[1]) return 1;
+  var off = f < band[0] ? band[0] - f : f - band[1];
+  return off < 0.2 ? 0.85 : 0.7;
+}
+function windType(ws, wd, off) {
+  if (ws != null && ws < 4) return ['glassy', 'offshore'];
+  var d = angleDiff(wd, off);
+  return d <= 45 ? ['offshore', 'offshore'] : d <= 90 ? ['cross-off', ''] : d <= 135 ? ['cross-on', 'onshore'] : ['onshore', 'onshore'];
+}
+function energy(r) {  // kJ: wave energy per metre of crest over one wavelength (deep water), primary + secondary swell
+  if (r.hs == null) return null;
+  var e = 1.962 * r.hs * r.hs * (r.tp || 0) * (r.tp || 0);
+  if (r.hs2 && r.tp2) e += 1.962 * r.hs2 * r.hs2 * r.tp2 * r.tp2;
+  return e;
+}
+function energyScore(e) {  // from the historic report study: <40 kJ mostly poor, 120 kJ+ where good days start
+  if (e == null) return 0.5;
+  return e < 20 ? 0.08 : e < 40 ? 0.2 : e < 80 ? 0.45 : e < 120 ? 0.65 : e < 260 ? 0.95 : 1;
+}
+function ourScore(r, b) {
+  if (!r || r.hs == null) return null;
+  var s = sizeScore(faceFt(r, b)), e = energyScore(energy(r) == null ? null : energy(r) * Math.pow(exposure(r.dir, b.swell), 2)),
+      p = periodScore(r.tp), w = windScore(r.ws, r.wd, b.offshore), t = tideScore(r, b);
+  return Math.round(100 * Math.pow(s, 0.4) * Math.pow(e, 0.4) * Math.pow(p, 0.35) * Math.pow(w, 0.6) * Math.pow(t, 0.5)) / 10;
+}
+
+// ===== TIDES =====
+var TIDE_DATUM = 0.925;  // Fort Denison: mean sea level above chart datum, so heights match tide tables
+function annotateTides(rows) {
+  var keys = Object.keys(rows).sort(), ex = [];
+  for (var i = 1; i < keys.length - 1; i++) {
+    var a = rows[keys[i - 1]].sl, b = rows[keys[i]].sl, c = rows[keys[i + 1]].sl;
+    if (a == null || b == null || c == null) continue;
+    if ((b >= a && b > c) || (b <= a && b < c)) {
+      var den = a - 2 * b + c, off = den ? 0.5 * (a - c) / den : 0;   // parabolic fit for the true turning time
+      off = Math.max(-0.5, Math.min(0.5, off));
+      ex.push({ i: i + off, type: b > a ? 'H' : 'L', h: b - 0.25 * (a - c) * off + TIDE_DATUM, key: keys[i], min: Math.round(off * 60) });
+    }
+  }
+  keys.forEach(function (k, i) {
+    var r = rows[k]; if (r.sl == null) return;
+    r.tide = r.sl + TIDE_DATUM;
+    var prev = null, next = null;
+    for (var j = 0; j < ex.length; j++) { if (ex[j].i <= i) prev = ex[j]; else { next = ex[j]; break; } }
+    if (prev && next && prev.type !== next.type) {
+      var lo = prev.type === 'L' ? prev.h : next.h, hi = prev.type === 'H' ? prev.h : next.h;
+      r.tf = hi > lo ? Math.max(0, Math.min(1, (r.tide - lo) / (hi - lo))) : 0.5;
+      r.rising = next.type === 'H';
+    }
+  });
+  return ex;
+}
+function tideState(r) {
+  if (!r || r.tf == null) return '';
+  return (r.tf < 0.3 ? 'low' : r.tf > 0.7 ? 'high' : 'mid') + ', ' + (r.rising ? 'rising' : 'falling');
+}
+function tideTimesFor(day, ex) {
+  return (ex || []).filter(function (e) { return e.key.slice(0, 10) === day; }).map(function (e) {
+    var h = +e.key.slice(11, 13), m = e.min, t = h * 60 + m; if (t < 0) t += 1440;
+    var hh = Math.floor(t / 60) % 24, mm = t % 60;
+    return '<b>' + (e.type === 'H' ? 'High' : 'Low') + '</b> ' + ((hh % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + (hh < 12 ? 'am' : 'pm') + ' ' + e.h.toFixed(1) + 'm';
+  }).join(' · ');
+}
+function tideFit(r, b) {
+  if (!b.tide || !r || r.tf == null) return '';
+  var band = TIDE_BANDS[b.tide], ok = r.tf >= band[0] && r.tf <= band[1];
+  return '<span class="tidefit ' + (ok ? 'yes' : 'no') + '">' + (ok ? 'good tide here' : 'not its best tide') + '</span>';
+}
+
+// ===== TIME HELPERS (Sydney) =====
+function sydParts(dt) {
+  var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(dt);
+  var o = {}; p.forEach(function (x) { o[x.type] = x.value; }); return o;
+}
+function nowKey() { var p = sydParts(new Date()); return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour; }
+function todayStr() { return nowKey().slice(0, 10); }
+function addDays(ds, n) { var d = new Date(ds + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function dow(ds) { return new Date(ds + 'T12:00:00Z').getUTCDay(); }
+var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dayTabs() {
+  var t = todayStr(), tabs = [];
+  for (var i = 0; i < 7; i++) { var d = addDays(t, i), w = dow(d); tabs.push({ d: d, label: i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DOW[w] + ' ' + (+d.slice(8, 10)), wk: w === 0 || w === 6 }); }
+  return tabs;
+}
+function shiftKey(k, h) { var d = new Date(k + ':00:00Z'); d.setUTCHours(d.getUTCHours() + h); return d.toISOString().slice(0, 13); }
+function defaultTab(tabs) { return +nowKey().slice(11, 13) >= 17 ? tabs[1].d : tabs[0].d; }
+function slKey(ts, off) { return new Date((ts + off * 3600) * 1000).toISOString().slice(0, 13); }
+function hhmm(h) { h = +h; return (h % 12 || 12) + (h < 12 ? 'am' : 'pm'); }
+function ago(t) {
+  var m = Math.round((Date.now() - t) / 60000);
+  if (m < 60) return m + ' min ago'; var h = Math.round(m / 60); if (h < 36) return h + ' h ago'; return Math.round(h / 24) + ' days ago';
+}
+
+// ===== FORMAT HELPERS =====
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function fmt(x, n) { return x == null || isNaN(x) ? '–' : Number(x).toFixed(n); }
+function compass(d) { if (d == null) return '–'; return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(norm(d) / 22.5) % 16]; }
+function arrow(fromDeg) {
+  if (fromDeg == null) return '';
+  return '<svg class="arrow" viewBox="0 0 16 16" style="transform:rotate(' + norm(fromDeg + 180) + 'deg)"><path d="M8 1 L12.5 9 H9.2 V15 H6.8 V9 H3.5 Z" fill="currentColor"/></svg>';
+}
+function pill(key, num, text) { return '<span class="score lv-' + esc(key) + '">' + (num != null ? '<b>' + esc(num) + '</b>' : '') + '<small>' + esc(text) + '</small></span>'; }
+function num(x) { var n = Number(x); return isFinite(n) ? n : ''; }
+function ourPill(x) { if (x == null) return pill('NONE', null, 'no data'); var l = level(x); return pill(l[1], x.toFixed(1), l[2]); }
+function slPill(key) { key = /^[A-Z_]{2,20}$/.test(key || '') ? key : null; return key ? pill(key, null, SL_NAMES[key] || key.replace(/_/g, ' ').toLowerCase()) : '<span class="muted">–</span>'; }
+
+// ===== DATA =====
+var state = { om: {}, tides: {}, be: null, beErr: null, tab: {}, sel: {}, view: 'list' };
+
+function getJson(u, tries) {
+  return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .catch(function (e) {
+      if (tries > 0) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return getJson(u, tries - 1); });
+      throw e;
+    });
+}
+function fetchModel(bs) {
+  var lats = bs.map(function (b) { return b.lat; }).join(','), lons = bs.map(function (b) { return b.lon; }).join(',');
+  var mu = 'https://marine-api.open-meteo.com/v1/marine?latitude=' + lats + '&longitude=' + lons +
+    '&hourly=swell_wave_height,swell_wave_period,swell_wave_peak_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction,sea_level_height_msl' +
+    '&timezone=Australia%2FSydney&forecast_days=8&cell_selection=sea';
+  var wu = 'https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons +
+    '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=Australia%2FSydney&forecast_days=8';
+  var direct = Promise.all([getJson(mu, 1), getJson(wu, 1)]);
+  if (!hasBackend()) return direct;
+  // If Open-Meteo refuses this network (e.g. HTTP 429 on busy shared connections), use the backend's shared cached copy.
+  return direct.catch(function () {
+    return backend('getForecast', bs.map(function (b) { return { lat: b.lat, lon: b.lon }; })).then(function (r) {
+      if (!r || r.error) throw new Error((r && r.error) || 'forecast unavailable');
+      return [r.marine, r.wind];
+    });
+  });
+}
+function processModel(bs, x) {
+  {
+    var marine = Array.isArray(x[0]) ? x[0] : [x[0]], wind = Array.isArray(x[1]) ? x[1] : [x[1]], res = {}, tides = {};
+    bs.forEach(function (b, i) {
+      var m = marine[i] && marine[i].hourly, w = wind[i] && wind[i].hourly;
+      if (!m || !w) { res[b.id] = null; return; }
+      var rows = {};
+      m.time.forEach(function (t, k) {
+        rows[t.slice(0, 13)] = { time: t, hs: m.swell_wave_height[k], tp: m.swell_wave_peak_period[k] || m.swell_wave_period[k], dir: m.swell_wave_direction[k],
+          hs2: m.secondary_swell_wave_height[k], tp2: m.secondary_swell_wave_period[k], dir2: m.secondary_swell_wave_direction[k],
+          sl: m.sea_level_height_msl ? m.sea_level_height_msl[k] : null };
+      });
+      w.time.forEach(function (t, k) { var r = rows[t.slice(0, 13)]; if (r) { r.ws = w.wind_speed_10m[k]; r.wd = w.wind_direction_10m[k]; r.wg = w.wind_gusts_10m[k]; } });
+      tides[b.id] = annotateTides(rows);
+      res[b.id] = rows;
+    });
+    return { om: res, tides: tides };
+  }
+}
+// Small cache in this browser so repeat visits draw instantly, then refresh in the background.
+var CACHE_FRESH_MIN = 10;
+try { if (localStorage.getItem('sc_cache_ver') !== APP_VERSION) { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('sc_cache_') === 0) localStorage.removeItem(x); }); localStorage.setItem('sc_cache_ver', APP_VERSION); } } catch (e) {}
+function cacheGet(k) { var c = lsGet('sc_cache_' + k, null); return c && (Date.now() - c.t < 6 * 3600e3) ? c : null; }
+function cachePut(k, v) { try { localStorage.setItem('sc_cache_' + k, JSON.stringify({ t: Date.now(), v: v })); } catch (e) { try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('sc_cache_') === 0) localStorage.removeItem(x); }); } catch (e2) {} } }
+
+function inAppsScript() { return typeof google !== 'undefined' && google.script && google.script.run; }
+function hasBackend() { return !!(inAppsScript() || BACKEND_URL); }
+function b64url(t) { return btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_'); }
+function backend(action, payload) {
+  if (inAppsScript()) return new Promise(function (ok, bad) { google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[action](payload); });
+  if (!BACKEND_URL) return Promise.reject(new Error('backend not connected'));
+  if (action === 'getForecast') return getJson(BACKEND_URL + '?api=forecast&b=' + encodeURIComponent(JSON.stringify(payload)), 1);
+  if (action === 'getBackendData') return getJson(BACKEND_URL + '?api=data&b=' + encodeURIComponent(JSON.stringify(payload.beaches)) + '&c64=' + encodeURIComponent(b64url(JSON.stringify(payload.cams))), 1);
+  if (action === 'submitFeedback')
+    return fetch(BACKEND_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) }).then(function () { return 'ok'; });
+}
+
+// ===== CAMS =====
+var CAM_MAX_AGE_MIN = 45;   // snapshots older than this are treated as broken and hidden
+function camOk(c) {
+  if (c.type !== 'still' || !state.be || !state.be.cams) return true;
+  var age = state.be.cams[c.src];
+  return age == null || age < 0 || age <= CAM_MAX_AGE_MIN;
+}
+function bust(u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 30000); }
+function camHtml(c, bid, idx) {
+  if (!/^https:\/\//.test(c.src || '')) return '';
+  var cap = '<div class="cap"><span>' + esc(c.t) + '</span>' + (c.type === 'embed' ? '<span>tap to play live</span>' : '<span>photo · tap for live link</span>') + '</div>';
+  // Inside Google's Apps Script page the video players come up blank (Google's locked-down frames), so there the
+  // live cam opens full screen in a new tab instead. Opened as a normal web page, it plays right in the box.
+  if (c.type === 'embed' && inAppsScript() && !c.inline) return '<div class="cam" data-cam="' + bid + ':' + idx + '"><a class="frame" href="' + esc(c.src) + '" target="_blank" rel="noopener"><span class="badge live">LIVE VIDEO ↗</span><div class="play"><span></span></div>' +
+    (c.poster ? '<img src="' + esc(bust(c.poster)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</a><div class="cap"><span>' + esc(c.t) + '</span><span>tap to watch live (new tab)</span></div></div>';
+  if (c.type === 'embed') return '<div class="cam" data-cam="' + bid + ':' + idx + '"><div class="frame" data-embed="' + bid + ':' + idx + '"><span class="badge live">LIVE VIDEO</span><div class="play"><span></span></div>' +
+    (c.poster ? '<img src="' + esc(bust(c.poster)) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>' + cap + '</div>';
+  // A photo whose owner streams free live video (Swellnet free cams, council cams; checked 27 Nov 2026) opens that video
+  // in one tap instead of the photo viewer.
+  if (freeLive(c)) return '<div class="cam" data-cam="' + bid + ':' + idx + '"><a class="frame" href="' + esc(c.live) + '" target="_blank" rel="noopener"><span class="badge live">LIVE VIDEO ↗</span><div class="play"><span></span></div>' +
+    '<img class="still" data-src="' + esc(c.src) + '" src="' + esc(bust(c.src)) + '" alt="' + esc(c.t) + '" loading="lazy" onload="camLoaded(this)" onerror="camFailed(this)"></a>' +
+    '<div class="cap"><span>' + esc(c.t) + '</span><span>tap for live video (' + esc(String(c.liveName).replace(/\s*\(free\)/, '')) + ')</span></div></div>';
+  return '<div class="cam" data-cam="' + bid + ':' + idx + '"><div class="frame" data-open="' + bid + ':' + idx + '"><span class="badge">PHOTO</span><div class="play"><span></span></div>' +
+    '<img class="still" data-src="' + esc(c.src) + '" src="' + esc(bust(c.src)) + '" alt="' + esc(c.t) + '" loading="lazy" onload="camLoaded(this)" onerror="camFailed(this)"></div>' + cap + '</div>';
+}
+function freeLive(c) { return c.type === 'still' && /^https:\/\//.test(c.live || '') && /Swellnet \(free\)|Council/.test(c.liveName || ''); }
+function loadEmbed(frame, bid, idx) {
+  var c = beachById(bid).cams[idx];
+  frame.removeAttribute('data-embed');
+  if (!/^https:\/\//.test(c.src)) return;
+  frame.innerHTML = '<span class="badge live">LIVE VIDEO</span><iframe src="' + esc(c.src) + '" allow="autoplay; fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox' + (c.inline ? ' allow-forms allow-storage-access-by-user-activation' : '') + '" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+function camLoaded(img) { if (img.naturalWidth < 60) camFailed(img); }
+function camFailed(img) {
+  var cam = img.closest('.cam'), cams = cam && cam.parentElement;
+  if (!cam) return;
+  cam.remove();
+  if (cams && !cams.children.length) cams.outerHTML = '<div class="nocam">No cams working for this beach right now.</div>';
+}
+var viewerTimer = null;
+function openViewer(bid, idx) {
+  var b = beachById(bid), c = b && b.cams[idx]; if (!c) return;
+  // These are still photos the cam owners post every few minutes, not video. Say so plainly, with the photo's age,
+  // and make the free live stream the obvious next tap.
+  var age = state.be && state.be.cams ? state.be.cams[c.src] : null;
+  var big = c.src.replace('/latest_small.jpg', '/latest_full.jpg');   // Surfline has a sharper copy of the same photo
+  document.getElementById('vtitle').textContent = c.t + ' · still photo' + (age != null && age >= 0 ? ', taken ' + (age < 1 ? 'just now' : Math.round(age) + ' min ago') : '') + '. A new one comes every few minutes. For moving video tap the button.';
+  document.getElementById('vframe').innerHTML = '<img id="vimg" src="' + esc(bust(big)) + '" alt="" onerror="if(this.src.indexOf(\'latest_full\')>0)this.src=this.src.replace(\'latest_full\',\'latest_small\')">';
+  var live = document.getElementById('vlive');
+  if (c.live) { live.style.display = ''; live.href = c.live; live.textContent = '▶ Watch live video on ' + (c.liveName || 'source') + ' ↗'; } else live.style.display = 'none';
+  document.getElementById('viewer').classList.add('open');
+  clearInterval(viewerTimer);
+  viewerTimer = setInterval(function () { var i = document.getElementById('vimg'); if (i) i.src = big + (big.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); }, 60000);
+}
+function closeViewer() { document.getElementById('viewer').classList.remove('open'); document.getElementById('vframe').innerHTML = ''; clearInterval(viewerTimer); }
+
+// ===== RENDER =====
+function renderPicker() {
+  var sel = selectedIds();
+  document.getElementById('picker').innerHTML = allBeaches().map(function (b) {
+    return '<button class="chip' + (sel.indexOf(b.id) >= 0 ? ' on' : '') + '" data-id="' + b.id + '">' + (isFav(b.id) ? '<span class="fav">★</span>' : '') + esc(b.name) +
+      (b.custom ? '<span class="x" data-rm="' + b.id + '" title="Remove">×</span>' : '') + '</button>';
+  }).join('') + '<button class="chip add" id="addToggle">+ Add beach</button>';
+}
+
+function renderNav() {
+  var bs = selectedBeaches();
+  document.getElementById('jump').innerHTML = '<option value="">Jump to beach…</option>' + bs.map(function (b) { return '<option value="' + b.id + '">' + (isFav(b.id) ? '★ ' : '') + esc(b.name) + '</option>'; }).join('');
+  var links = bs.map(function (b) { return '<a href="#b_' + b.id + '" data-go="' + b.id + '">' + (isFav(b.id) ? '★ ' : '') + esc(b.name) + '</a>'; }).join('');
+  document.getElementById('rail').innerHTML = state.view === 'list' ? links : '';
+  document.getElementById('strip').innerHTML = state.view === 'list' ? links : '';
+  observeCards();
+}
+function goTo(id) {
+  if (state.view !== 'list') setView('list');
+  var el = document.getElementById('b_' + id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+var observer = null;
+function observeCards() {
+  if (observer) observer.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var id = e.target.id.slice(2);
+      [].forEach.call(document.querySelectorAll('#rail a, #strip a'), function (a) {
+        var on = a.dataset.go === id; a.classList.toggle('on', on);
+        if (on && a.parentElement.id === 'strip') a.parentElement.scrollTo({ left: a.offsetLeft - 40, behavior: 'smooth' });
+      });
+    });
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  [].forEach.call(document.querySelectorAll('.beach'), function (el) { observer.observe(el); });
+}
+
+function renderSkeleton() {
+  var bs = selectedBeaches();
+  document.getElementById('beaches').innerHTML = bs.length ? bs.map(function (b) {
+    var cams = (b.cams || []).map(function (c, i) { return camOk(c) ? camHtml(c, b.id, i) : ''; }).join('');
+    return '<article class="beach" id="b_' + b.id + '">' +
+      '<div class="bhead"><button class="star' + (isFav(b.id) ? ' on' : '') + '" data-fav="' + b.id + '" title="Favourite">★</button><h2>' + esc(b.name) + '</h2><span class="nowpill">' + pill('NONE', null, 'loading') + '</span></div>' +
+      '<div class="sharkbox"></div>' +
+      (cams ? '<div class="cams">' + cams + '</div>' : '<div class="nocam">' + esc(b.nocam || 'No working cam for this beach right now.') + '</div>') +
+      // Council live video pages are behind their own checks (e.g. Randwick's reCAPTCHA), so we link to them rather than embed.
+      (b.liveCam && /^https:\/\//.test(b.liveCam.url) ? '<a class="livebtn" target="_blank" rel="noopener" href="' + esc(b.liveCam.url) + '">▶ Live video: ' + esc(b.liveCam.name) + ' ↗</a>' : '') +
+      '<div class="nowbox"></div><div class="guidebox"></div><div class="srcbox"></div><div class="tabs"></div><div class="day"></div>' +
+      '<div class="links">' + (b.sl ? '<a target="_blank" rel="noopener" href="' + SL_PAGE + b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/' + b.sl + '">Surfline ↗</a>' : '') +
+      (b.swellnet ? '<a target="_blank" rel="noopener" href="' + SWELLNET[b.swellnet] + '">Swellnet ↗</a>' : '') +
+      '<a target="_blank" rel="noopener" href="https://www.sharksmart.nsw.gov.au/shark-activity">SharkSmart map ↗</a></div>' +
+      '</article>';
+  }).join('') : '<p class="muted">' + (lsGet(LS.favonly, false) ? 'No favourites picked yet. Tap the ★ on a beach to add it.' : 'Pick some beaches above.') + '</p>';
+  renderNav();
+}
+
+function renderBeach(b) {
+  var el = document.getElementById('b_' + b.id); if (!el) return;
+  var rows = state.om[b.id], nk = nowKey(), now = rows && rows[nk];
+  var sc = ourScore(now, b);
+  el.querySelector('.nowpill').innerHTML = rows === undefined ? pill('NONE', null, 'loading') : ourPill(sc);
+  el.querySelector('.sharkbox').innerHTML = sharkHtml(b);
+
+  var sel = state.sel[b.id];
+  if (rows === undefined) el.querySelector('.nowbox').innerHTML = '';
+  else if (!rows) el.querySelector('.nowbox').innerHTML = '<div class="now"><span class="err">Forecast unavailable right now. Hit refresh.</span></div>';
+  else if (sel) el.querySelector('.nowbox').innerHTML = conditionsHtml(b, sel.d, sel.h, false) + '<div class="atline"><button class="linkbtn" data-unpick="' + b.id + '">← back to now</button></div>';
+  else el.querySelector('.nowbox').innerHTML = conditionsHtml(b, nk.slice(0, 10), +nk.slice(11, 13), true);
+
+  var gd = (state.sel[b.id] && state.sel[b.id].d) || state.tab[b.id] || defaultTab(dayTabs()), tw = bestTideWindows(b, gd);
+  el.querySelector('.guidebox').innerHTML = '<div class="guide"><b>Best tide ' + dayName(gd) + ': ' + (b.tide ? (tw || '–') : 'unknown') + '</b>' + (b.tide ? ' <span class="muted">(' + TIDE_WORDS[b.tide].toLowerCase() + ')</span>' : '') +
+    (b.tideSrc ? '<div class="muted">' + esc(b.tideSrc) + '</div>' : '') +
+    '<details><summary class="muted">Where the good ranges come from</summary><div class="muted">' + esc(rangesFor(b).src) + '</div></details></div>';
+  el.querySelector('.srcbox').innerHTML = '<div class="sources">' + sourcesHtml(b, sc) + '</div>';
+
+  var tabs = dayTabs(), cur = state.tab[b.id] || defaultTab(tabs);
+  el.querySelector('.tabs').innerHTML = tabs.map(function (t) {
+    var bd = dayBest(b, t.d), lv = bd ? level(bd.x)[1] : 'NONE';
+    return '<button class="tab' + (t.d === cur ? ' on' : '') + (t.wk ? ' wk' : '') + '" data-beach="' + b.id + '" data-day="' + t.d + '" style="--tc:var(--' + lvVar(bd ? bd.x : null) + ')">' +
+      '<span class="tday">' + t.label + '</span><span class="tdate">' + (+t.d.slice(8, 10)) + '/' + (+t.d.slice(5, 7)) + '</span>' +
+      '<span class="tdot lv-' + lv + '">' + (bd ? bd.x.toFixed(0) : '–') + '</span></button>';
+  }).join('');
+  el.querySelector('.day').innerHTML = dayHtml(b, cur);
+}
+
+function metric(k, v, s) { return '<div class="metric"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="s">' + (s || '') + '</div></div>'; }
+function periodWord(t) { return !t ? '' : t < 7 ? 'wind swell' : t < 10 ? 'mid-period' : t < 13 ? 'groundswell' : 'long-period groundswell'; }
+
+function srcErr(name, e) {
+  e = String(e || '');
+  if (/permission|authori[sz]/i.test(e)) return 'The app owner needs to run setup once.';
+  if (/busy/i.test(e)) return 'Busy, try again shortly.';
+  if (/HTTP 40[13]/.test(e)) return name + ' blocks automated requests, so its rating can\'t show here. Use the ' + name + ' link below.';
+  if (/HTTP 5\d\d|timed? ?out/i.test(e)) return name + ' isn\'t answering right now.';
+  return e.replace(new RegExp('^' + name + ':\\s*'), '').slice(0, 80) || 'no data';
+}
+function blockedErr(e) { return /HTTP 40[13]/.test(String(e || '')); }
+function sourcesHtml(b, sc) {
+  var h = '<div class="src"><div class="who">Ours</div><div class="what">' + ourPill(sc) + ' <span class="muted">swell, wind and tide for this beach</span></div></div>';
+  if (!hasBackend()) return h + '<div class="src"><div class="who">Surfline<br>Swellnet</div><div class="what muted">Not connected on this copy of the page. Use the links below.</div></div>';
+  if (!state.be && !state.beErr) return h + '<div class="src"><div class="who">Surfline</div><div class="what muted">loading…</div></div>';
+  if (state.beErr) return h + '<div class="src"><div class="who">Surfline<br>Swellnet</div><div class="what err">Couldn\'t reach the backend (' + esc(state.beErr) + ').</div></div>';
+  var s = b.sl && state.be.surfline[b.id];
+  if (b.sl) {
+    if (s && blockedErr(s.error)) h += '<div class="src"><div class="who">Surfline</div><div class="what"><a target="_blank" rel="noopener" href="' + SL_PAGE + b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '/' + b.sl + '">See Surfline\'s rating ↗</a></div></div>';
+    else if (!s || s.error) h += '<div class="src"><div class="who">Surfline</div><div class="what err">' + esc(srcErr('Surfline', s && s.error)) + '</div></div>';
+    else if (s.now) h += '<div class="src"><div class="who">Surfline</div><div class="what">' + slPill(s.now.key) + ' ' +
+      (s.now.min != null ? num(s.now.min) + '–' + num(s.now.max) + ' ft' : '') + (s.now.relation ? ' · ' + esc(s.now.relation.toLowerCase()) : '') +
+      (s.now.windKt != null ? ' · wind ' + num(s.now.windKt) + ' kt ' + esc((s.now.windType || '').toLowerCase()) : '') +
+      ' <span class="muted">· ' + (s.now.human ? 'forecaster observed' : 'computer') + '</span>' +
+      (s.report && s.report.headline ? '<div class="note"><b>' + esc(s.report.headline) + '</b> ' + esc(s.report.body || '') + ' — ' + esc(s.report.author || 'Surfline') + (s.report.ts ? ', ' + ago(s.report.ts * 1000) : '') + (s.report.dayToWatch ? ' · ⭐ day to watch' : '') + '</div>' : '') +
+      '</div></div>';
+  }
+  var sn = b.swellnet && state.be.swellnet[b.swellnet];
+  if (b.swellnet && sn) {
+    if (sn.locked) h += '<div class="src"><div class="who">Swellnet</div><div class="what muted">Report is subscriber-only until ' + esc(sn.unlockAt) + '.</div></div>';
+    else if (blockedErr(sn.error)) h += '<div class="src"><div class="who">Swellnet</div><div class="what"><a target="_blank" rel="noopener" href="' + SWELLNET[b.swellnet] + '">See Swellnet\'s report ↗</a></div></div>';
+    else if (sn.error) h += '<div class="src"><div class="who">Swellnet</div><div class="what err">' + esc(srcErr('Swellnet', sn.error)) + '</div></div>';
+    else {
+      var r = +sn.rating, key = r <= 1 ? 'VERY_POOR' : r <= 3 ? 'POOR' : r <= 4 ? 'POOR_TO_FAIR' : r <= 5 ? 'FAIR' : r <= 6 ? 'FAIR_TO_GOOD' : r <= 8 ? 'GOOD' : 'EPIC';
+      h += '<div class="src"><div class="who">Swellnet</div><div class="what">' + pill(key, sn.rating + '/10', 'regional') + ' ' + esc(sn.size || '') + ' · ' + esc(sn.quality || '') + ' · ' + esc(sn.wind || '') +
+        '<div class="note">“' + esc(sn.text || '') + '” — ' + esc(sn.author || '') + ', ' + esc(sn.date || '') + '</div></div></div>';
+    }
+  }
+  return h;
+}
+
+function dayHtml(b, d) {
+  var rows = state.om[b.id];
+  if (rows === undefined) return '<span class="muted">loading…</span>';
+  if (!rows) return '<span class="err">No forecast data.</span>';
+  var nk = nowKey(), sl = {};
+  var s = state.be && b.sl && state.be.surfline[b.id];
+  ((s && s.forecast) || []).forEach(function (f) { sl[slKey(f.ts, f.off)] = f; });
+  var best = null;
+  for (var h = 5; h <= 19; h++) {
+    var k = d + 'T' + (h < 10 ? '0' : '') + h, r = rows[k];
+    if (!r || k < nk) continue;
+    var x = ourScore(r, b); if (x != null && (!best || x > best.x)) best = { x: x, h: h };
+  }
+  var tt = tideTimesFor(d, state.tides[b.id]);
+  var out = '<div class="best">' + (best ? 'Best window: <b>' + hhmm(best.h) + '</b> ' + ourPill(best.x) : (d === todayStr() ? 'No daylight left today.' : 'No data for this day yet.')) + '</div>' +
+    (tt ? '<div class="tideline">Tides: ' + tt + '</div>' : '') + tideGraph(b, d, best ? best.h : null);
+  var slCol = Object.keys(sl).length > 0;
+  out += '<table class="fc"><tr><th>Time</th><th>Ours</th>' + (slCol ? '<th>Surfline</th>' : '') + '<th>Surf</th><th>Swell</th><th class="wide">Energy</th><th>Wind</th><th>Tide</th></tr>';
+  [6, 9, 12, 15, 18].forEach(function (h) {
+    var k = d + 'T' + (h < 10 ? '0' : '') + h, r = rows[k];
+    if (!r) return;
+    var x = ourScore(r, b), wt = windType(r.ws, r.wd, b.offshore), f = sl[k] || sl[shiftKey(k, -1)] || sl[shiftKey(k, 1)];
+    var fit = b.tide && r.tf != null ? (r.tf >= TIDE_BANDS[b.tide][0] && r.tf <= TIDE_BANDS[b.tide][1]) : null;
+    out += '<tr data-h="' + h + '" class="' + (k < nk ? 'past' : '') + (state.sel[b.id] && state.sel[b.id].d === d && state.sel[b.id].h === h ? ' picked' : '') + '"><td class="t"><button class="linkbtn" data-pick="' + b.id + '|' + d + '|' + h + '">' + hhmm(h) + '</button></td><td>' + ourPill(x) + '</td>' +
+      (!slCol ? '' : '<td>' + (f ? slPill(f.key) + (f.min != null ? ' <span class="muted">' + num(f.min) + '–' + num(f.max) + 'ft</span>' : '') : '<span class="muted">' + (hasBackend() ? '–' : 'n/a') + '</span>') + '</td>') +
+      '<td><b>' + faceRangeU(faceFt(r, b)) + '</b><div class="muted sz">' + bodySize(faceFt(r, b)) + '</div></td>' +
+      '<td>' + hTxt(r.hs) + ' · ' + fmt(r.tp, 0) + 's <span class="dirc sd">' + arrow(r.dir) + compass(r.dir) + '</span></td><td class="wide">' + fmt(energy(r), 0) + ' kJ</td>' +
+      '<td><span class="dirc">' + arrow(r.wd) + fmt(r.ws, 0) + 'kt ' + compass(r.wd) + '</span> <span class="tag ' + wt[1] + '">' + wt[0] + '</span></td>' +
+      '<td>' + (r.tide != null ? fmt(r.tide, 1) + 'm ' + (r.rising ? '↑' : '↓') : '–') + (fit === null ? '' : ' <span class="tag ' + (fit ? 'offshore' : '') + '">' + (fit ? '✓' : '✗') + '</span>') + '</td></tr>';
+  });
+  return out + '</table>';
+}
+
+function tideGraph(b, d, bestH) {
+  var rows = state.om[b.id]; if (!rows) return '';
+  var W = Math.max(300, Math.min(1060, ((document.getElementById('beaches') || {}).clientWidth || 600) - 34)), H = 120, top = 16, bot = 22, maxT = 2.2;
+  var x = function (h) { return (h / 24) * W; }, y = function (t) { return top + (1 - Math.max(0, Math.min(maxT, t)) / maxT) * (H - top - bot); };
+  var pts = [], good = [];
+  for (var h = 0; h <= 24; h++) {
+    var k = h < 24 ? d + 'T' + (h < 10 ? '0' : '') + h : addDays(d, 1) + 'T00', r = rows[k];
+    if (!r || r.tide == null) continue;
+    pts.push([h, r.tide]);
+    if (h < 24 && b.tide && r.tf != null) { var band = TIDE_BANDS[b.tide]; if (r.tf >= band[0] && r.tf <= band[1]) good.push(h); }
+  }
+  if (pts.length < 6) return '';
+  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1); }).join(' ');
+  var area = line + ' L' + x(pts[pts.length - 1][0]).toFixed(1) + ',' + (H - bot) + ' L' + x(pts[0][0]).toFixed(1) + ',' + (H - bot) + ' Z';
+  var g = '<rect x="0" y="' + top + '" width="' + x(5) + '" height="' + (H - top - bot) + '" fill="var(--ink)" opacity=".06"/>' +
+          '<rect x="' + x(20) + '" y="' + top + '" width="' + (W - x(20)) + '" height="' + (H - top - bot) + '" fill="var(--ink)" opacity=".06"/>';
+  good.forEach(function (h) { g += '<rect x="' + x(h - 0.5 < 0 ? 0 : h - 0.5).toFixed(1) + '" y="' + top + '" width="' + (x(1)).toFixed(1) + '" height="' + (H - top - bot) + '" fill="var(--g)" opacity=".22"/>'; });
+  g += '<path d="' + area + '" fill="var(--accent)" opacity=".18"/><path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2.2"/>';
+  (state.tides[b.id] || []).filter(function (e) { return e.key.slice(0, 10) === d; }).forEach(function (e) {
+    var hh = +e.key.slice(11, 13) + e.min / 60, yy = y(e.h);
+    g += '<circle cx="' + x(hh).toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="3" fill="var(--accent)"/>' +
+         '<text x="' + x(hh).toFixed(1) + '" y="' + (e.type === 'H' ? yy - 5 : yy + 13).toFixed(1) + '" text-anchor="middle" font-size="11" fill="var(--ink)">' + e.type + ' ' + e.h.toFixed(1) + 'm</text>';
+  });
+  if (d === todayStr()) {
+    var p = sydParts(new Date()), nowH = +p.hour + new Date().getMinutes() / 60;
+    g += '<line x1="' + x(nowH).toFixed(1) + '" x2="' + x(nowH).toFixed(1) + '" y1="' + top + '" y2="' + (H - bot) + '" stroke="var(--p)" stroke-width="1.5" stroke-dasharray="3 3"/>' +
+         '<text x="' + x(nowH).toFixed(1) + '" y="' + (top - 3) + '" text-anchor="middle" font-size="10" fill="var(--p)">now</text>';
+  }
+  if (bestH != null) g += '<text x="' + x(bestH).toFixed(1) + '" y="' + (H - bot - 4) + '" text-anchor="middle" font-size="14">★</text>';
+  for (var t = 0; t <= 24; t += 3) g += '<text x="' + Math.min(W - 14, Math.max(14, x(t))).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)">' + (t === 0 || t === 24 ? '12am' : t === 12 ? '12pm' : (t % 12) + (t < 12 ? 'am' : 'pm')) + '</text>';
+  var sel = state.sel[b.id];
+  if (sel && sel.d === d) g += '<line x1="' + x(sel.h).toFixed(1) + '" x2="' + x(sel.h).toFixed(1) + '" y1="' + top + '" y2="' + (H - bot) + '" stroke="var(--ink)" stroke-width="2"/>' +
+    '<text x="' + Math.min(W - 20, Math.max(20, x(sel.h))).toFixed(1) + '" y="' + (top - 3) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">' + hhmm(sel.h) + '</text>';
+  for (var hh2 = 0; hh2 < 24; hh2++) g += '<rect class="pick" data-pick="' + b.id + '|' + d + '|' + hh2 + '" x="' + (x(hh2) - x(1) / 2).toFixed(1) + '" y="0" width="' + x(1).toFixed(1) + '" height="' + H + '" fill="transparent"/>';
+  var sv = sel && sel.d === d ? sel.h : (d === todayStr() ? +nowKey().slice(11, 13) : 7);
+  return '<div class="tidegraph"><svg viewBox="0 0 ' + W + ' ' + H + '" data-graph="' + b.id + '|' + d + '">' + g + '</svg>' +
+    '<input type="range" class="hourslider" min="0" max="23" step="1" value="' + sv + '" data-slide="' + b.id + '|' + d + '" aria-label="Pick a time">' +
+    '<div class="tlegend"><span class="sw good"></span>' + (b.tide ? 'best tide for ' + esc(b.name) + ' (' + TIDE_WORDS[b.tide].toLowerCase() + ')' : 'no tide guidance for this beach') +
+    ' &nbsp; <span class="sw night"></span>dark &nbsp; ★ best surf window &nbsp; · tap or slide to check any hour</div></div>';
+}
+
+// ===== WHAT "GOOD" LOOKS LIKE (from historic reports — see HISTORY notes) =====
+// Energy/size/period bands where real reported days were mostly good vs bad, per region.
+// Filled from: Realsurf daily reports (Northern Beaches) and Swellnet forecaster recaps (Sydney), matched to Open-Meteo hindcasts.
+var GOODRANGE = {"northern": {"energy": [40, 120], "size": [0.8, 1.8], "period": [7, 9], "src": "From 527 Realsurf.com morning reports at Dee Why (Jan 2025 to Nov 2026), matched to Open-Meteo hindcasts at 7am. Under 40 kJ: 67% of reports were poor, 5% good. 120 kJ and up: about 1 in 3 good, roughly double the rate at 40-80 kJ. Best period band 9-11 s, best size 0.8-1.8 m, best swell angle SE-SSE."}, "eastern": {"energy": [40, 120], "size": [0.8, 1.8], "period": [7, 9], "src": "Same ranges as the Northern Beaches study (527 Realsurf reports at Dee Why). No usable Eastern Suburbs report archive was available to check separately."}};
+function rangesFor(b) { return GOODRANGE[b.region || (b.swellnet === 'northern' ? 'northern' : 'eastern')] || GOODRANGE.eastern; }
+
+// ===== UNITS & SURF SIZE WORDS =====
+function units() { return lsGet('surfcheck_units', 'ft'); }
+function hTxt(m, dp) { if (m == null) return '–'; return units() === 'ft' ? (m * 3.28).toFixed(dp == null ? 1 : dp) + ' ft' : m.toFixed(dp == null ? 1 : dp) + ' m'; }
+function faceRange(ft) {  // surf face in feet, as a range like Surfline shows
+  if (ft == null) return '–';
+  var lo = Math.max(0, Math.floor(ft * 0.85)), hi = Math.max(lo + 1, Math.round(ft * 1.15));
+  return lo === 0 && hi <= 1 ? '0–1 ft' : lo + '–' + hi + ' ft';
+}
+function faceRangeU(ft) { if (units() === 'ft' || ft == null) return faceRange(ft); var m = ft / 3.28; return (Math.floor(m * 0.85 * 10) / 10) + '–' + (Math.round(m * 1.15 * 10) / 10) + ' m'; }
+function bodySize(ft) {
+  if (ft == null) return '';
+  return ft < 1 ? 'flat to ankle' : ft < 2 ? 'ankle to knee' : ft < 3 ? 'knee to waist' : ft < 4 ? 'waist to chest' : ft < 5 ? 'chest to shoulder' :
+    ft < 6 ? 'head high' : ft < 8 ? 'overhead' : ft < 10 ? 'well overhead' : ft < 14 ? 'double overhead' : 'triple overhead+';
+}
+
+// ===== MINI GRAPHICS =====
+function gauge(val, max, bands, unit, fmtd) {
+  // bands: [[from, to, 'bad'|'ok'|'good'], ...]
+  var W = 150, H = 26, x = function (v) { return Math.max(0, Math.min(W, (v / max) * W)); };
+  var g = bands.map(function (bd) {
+    return '<rect x="' + x(bd[0]).toFixed(1) + '" y="8" width="' + (x(Math.min(bd[1], max)) - x(bd[0])).toFixed(1) + '" height="8" fill="var(--' + (bd[2] === 'good' ? 'g' : bd[2] === 'ok' ? 'f' : 'p') + ')" opacity=".55"/>';
+  }).join('');
+  if (val != null) g += '<path d="M' + x(val).toFixed(1) + ',4 l-4,-4 h8 z M' + x(val).toFixed(1) + ',4 V20" stroke="var(--ink)" stroke-width="2" fill="var(--ink)"/>';
+  g += '<text x="0" y="25" font-size="8" fill="var(--muted)">0</text><text x="' + W + '" y="25" font-size="8" text-anchor="end" fill="var(--muted)">' + (fmtd || max) + (unit || '') + '</text>';
+  return '<svg class="gauge" viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>';
+}
+function compassSvg(goodFrom, goodTo, arrowFrom, opts) {
+  // goodFrom/goodTo: arc of directions (FROM) that are good. arrowFrom: current direction (FROM).
+  opts = opts || {};
+  var R = 22, C = 26, pt = function (deg, r) { var a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+  var arc = function (f, t, color, op) {
+    var span = norm(t - f); if (span === 0) span = 360;
+    var a = pt(f, R), b = pt(f + span, R), large = span > 180 ? 1 : 0;
+    return '<path d="M' + C + ',' + C + ' L' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + b[0].toFixed(1) + ',' + b[1].toFixed(1) + ' Z" fill="var(--' + color + ')" opacity="' + op + '"/>';
+  };
+  var g = '<circle cx="' + C + '" cy="' + C + '" r="' + R + '" fill="var(--soft)" stroke="var(--line)"/>';
+  if (opts.bad) g += arc(opts.bad[0], opts.bad[1], 'p', 0.35);
+  g += arc(goodFrom, goodTo, 'g', 0.5);
+  ['N', 'E', 'S', 'W'].forEach(function (l, i) { var p = pt(i * 90, R + 0.5); g += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 3).toFixed(1) + '" font-size="7" text-anchor="middle" fill="var(--muted)" font-weight="600">' + l + '</text>'; });
+  if (arrowFrom != null) {
+    var tail = pt(arrowFrom, R - 3), head = pt(arrowFrom + 180, R - 8);
+    g += '<line x1="' + tail[0].toFixed(1) + '" y1="' + tail[1].toFixed(1) + '" x2="' + head[0].toFixed(1) + '" y2="' + head[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ah)"/>';
+  }
+  return '<svg class="compass" viewBox="0 0 52 52"><defs><marker id="ah" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--ink)"/></marker></defs>' + g + '</svg>';
+}
+function tideSpark(b, d, focusH) {
+  var rows = state.om[b.id]; if (!rows) return '';
+  var W = 150, H = 34, pts = [], band = b.tide ? TIDE_BANDS[b.tide] : null, g = '';
+  for (var h = 0; h <= 23; h++) {
+    var r = rows[d + 'T' + (h < 10 ? '0' : '') + h]; if (!r || r.tide == null) continue;
+    pts.push([h, r.tide]);
+    if (band && r.tf != null && r.tf >= band[0] && r.tf <= band[1]) g += '<rect x="' + (h / 23 * W - 3).toFixed(1) + '" y="0" width="' + (W / 23 + 0.5).toFixed(1) + '" height="' + H + '" fill="var(--g)" opacity=".25"/>';
+  }
+  if (pts.length < 6) return '';
+  var y = function (t) { return 3 + (1 - Math.max(0, Math.min(2.2, t)) / 2.2) * (H - 6); };
+  g += '<path d="' + pts.map(function (p, i) { return (i ? 'L' : 'M') + (p[0] / 23 * W).toFixed(1) + ',' + y(p[1]).toFixed(1); }).join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2"/>';
+  if (focusH != null) { var fr = rows[d + 'T' + (focusH < 10 ? '0' : '') + focusH]; if (fr && fr.tide != null) g += '<circle cx="' + (focusH / 23 * W).toFixed(1) + '" cy="' + y(fr.tide).toFixed(1) + '" r="3.5" fill="var(--p)"/>'; }
+  return '<svg class="gauge" viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>';
+}
+function bestTideWindows(b, d) {
+  // daylight (5am-8pm) stretches where the tide is in this beach's preferred band, as text
+  var rows = state.om[b.id]; if (!rows || !b.tide) return null;
+  var band = TIDE_BANDS[b.tide], runs = [], cur = null;
+  for (var h = 5; h <= 20; h++) {
+    var r = rows[d + 'T' + (h < 10 ? '0' : '') + h], ok = r && r.tf != null && r.tf >= band[0] && r.tf <= band[1];
+    if (ok && !cur) cur = [h, h]; else if (ok) cur[1] = h; else if (cur) { runs.push(cur); cur = null; }
+  }
+  if (cur) runs.push(cur);
+  if (b.tide === 'all') return 'any time of day';
+  return runs.length ? runs.map(function (r) { return hhmm(r[0]) + '–' + hhmm(Math.min(r[1] + 1, 21)); }).join(', ') : 'no daylight window';
+}
+function rowAt(b, d, h) { var rows = state.om[b.id]; return rows && rows[d + 'T' + (h < 10 ? '0' : '') + h]; }
+function slAt(b, k) {
+  var s = state.be && b.sl && state.be.surfline[b.id], sl = {};
+  ((s && s.forecast) || []).forEach(function (f) { sl[slKey(f.ts, f.off)] = f; });
+  return sl[k] || sl[shiftKey(k, -1)] || sl[shiftKey(k, 1)] || sl[shiftKey(k, -2)] || sl[shiftKey(k, 2)];
+}
+function effEnergy(r, b) { var e = energy(r); return e == null ? null : e * Math.pow(exposure(r.dir, b.swell), 2); }
+function conditionsHtml(b, d, h, isNow) {
+  var r = rowAt(b, d, h); if (!r) return '<div class="now"><span class="err">No forecast for that time.</span></div>';
+  var G = rangesFor(b), e = energy(r), wt = windType(r.ws, r.wd, b.offshore), f = slAt(b, d + 'T' + (h < 10 ? '0' : '') + h);
+  var eBands = [[0, G.energy[0], 'bad'], [G.energy[0], G.energy[1], 'ok'], [G.energy[1], 400, 'good']];
+  var szBands = [[0, G.size[0], 'bad'], [G.size[0], G.size[1], 'good'], [G.size[1], 3, 'ok']];
+  var pBands = [[0, G.period[0], 'bad'], [G.period[0], G.period[1], 'ok'], [G.period[1], 16, 'good']];
+  var tw = bestTideWindows(b, d);
+  return (isNow ? '' : '<div class="pickbanner">Showing <b>' + dayName(d) + ' at ' + hhmm(h) + '</b> · slide the bar under the tide graph or tap a time</div>') +
+    '<div class="now' + (isNow ? '' : ' picked') + '">' +
+    card('Surf size', faceRangeU(faceFt(r, b)) + ' <small>' + bodySize(faceFt(r, b)) + '</small>',
+      units() === 'ft' ? gauge(r.hs * 3.28, 10, szBands.map(function (x) { return [x[0] * 3.28, x[1] * 3.28, x[2]]; }), ' ft') : gauge(r.hs, 3, szBands, ' m'),
+      'swell ' + hTxt(r.hs) + ' · good ' + hTxt(G.size[0]) + '–' + hTxt(G.size[1])) +
+    card('Period', fmt(r.tp, 0) + ' s <small>' + periodWord(r.tp) + '</small>', gauge(r.tp, 16, pBands, ' s'), 'better from ' + G.period[1] + ' s') +
+    card('Energy', fmt(e, 0) + ' kJ', gauge(e, 400, eBands, ' kJ', '400+'), 'fun from ~' + G.energy[1] + ' kJ, poor under ' + G.energy[0]) +
+    card('Swell direction', compass(r.dir) + ' <small>' + fmt(r.dir, 0) + '°</small>', compassSvg(b.swell[0], b.swell[1], r.dir), 'green = angles this beach likes') +
+    card('Wind', fmt(r.ws, 0) + ' kt ' + compass(r.wd) + ' <span class="tag ' + wt[1] + '">' + wt[0] + '</span>', compassSvg(b.offshore - 45, b.offshore + 45, r.wd, { bad: [b.offshore + 135, b.offshore + 225] }), 'green = offshore, red = onshore · gusts ' + fmt(r.wg, 0)) +
+    card('Tide', (r.tide != null ? fmt(r.tide, 1) + ' m ' + (r.rising ? '↑' : '↓') : '–') + ' <small>' + tideState(r) + '</small>', tideSpark(b, d, h), tw ? 'best: ' + tw : 'no tide guidance') +
+    '</div>' +
+    '<div class="atline">' + (isNow ? 'Now' : 'At ' + hhmm(h) + ' ' + dayName(d)) + ': ours ' + ourPill(ourScore(r, b)) + (f ? ' · Surfline ' + slPill(f.key) + (f.min != null ? ' ' + num(f.min) + '–' + num(f.max) + ' ft' : '') : '') + '</div>';
+}
+function card(k, v, svg, note) { return '<div class="metric"><div class="k">' + k + '</div><div class="v">' + v + '</div>' + (svg || '') + '<div class="s">' + (note || '') + '</div></div>'; }
+function dayName(d) { var t = todayStr(); return d === t ? 'today' : d === addDays(t, 1) ? 'tomorrow' : DOW[dow(d)] + ' ' + (+d.slice(8, 10)); }
+function dayBest(b, d) {
+  var rows = state.om[b.id], nk = nowKey(), best = null; if (!rows) return null;
+  for (var h = 5; h <= 19; h++) { var k = d + 'T' + (h < 10 ? '0' : '') + h, r = rows[k]; if (!r || k < nk) continue; var x = ourScore(r, b); if (x != null && (!best || x > best.x)) best = { x: x, h: h }; }
+  return best;
+}
+
+// ----- sharks -----
+function distKm(a, b, c, d) {
+  var R = 6371, dLat = (c - a) * Math.PI / 180, dLon = (d - b) * Math.PI / 180;
+  var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function sharksFor(b) {
+  if (!state.be || !Array.isArray(state.be.sharks)) return null;
+  var seen = {};
+  return state.be.sharks.filter(function (s) {
+    if (distKm(b.lat, b.lon, s.lat, s.lon) > 3) return false;
+    var k = s.msg; if (seen[k]) return false; seen[k] = 1; return true;
+  });
+}
+function sharkLevel(list) {
+  if (!list || !list.length) return 'ok';
+  var age = Date.now() - list[0].t;
+  return age < 24 * 3600e3 ? 'alert' : age < 72 * 3600e3 ? 'warn' : 'ok';
+}
+// Turn a backend error into a short plain-English reason (shown so a broken source is easy to diagnose).
+function sharkErr(e) {
+  e = String(e || '');
+  if (/permission|authori[sz]/i.test(e)) return 'the app owner needs to run setup once';
+  if (/busy/i.test(e)) return 'busy, try again shortly';
+  if (/HTTP 4\d\d|HTTP 5\d\d/.test(e)) return 'SharkSmart said ' + (e.match(/HTTP \d+/) || [''])[0];
+  return e.replace(/^SharkSmart:\s*/, '').slice(0, 80) || 'no data';
+}
+function sharkHtml(b) {
+  var map = '<a target="_blank" rel="noopener" href="https://www.sharksmart.nsw.gov.au/shark-activity">SharkSmart map</a>';
+  if (!hasBackend()) return '<div class="shark ok"><span class="lead">🦈 Shark alerts</span> need the backend connected. Check the ' + map + '.</div>';
+  if (state.beErr) return '<div class="shark ok"><span class="lead">🦈 Shark alerts unavailable</span> <span class="muted">(' + esc(sharkErr(state.beErr)) + ')</span>. Check the ' + map + '.</div>';
+  if (!state.be) return '<div class="shark ok"><span class="lead">🦈</span> checking shark alerts…</div>';
+  if (state.be.sharks && state.be.sharks.error) return '<div class="shark ok"><span class="lead">🦈 Shark alerts unavailable</span> <span class="muted">(' + esc(sharkErr(state.be.sharks.error)) + ')</span>. Check the ' + map + ' or the SharkSmart app.</div>';
+  var list = sharksFor(b), lv = sharkLevel(list);
+  if (!list.length) return '<div class="shark ok"><span class="lead">🦈 No reported alerts</span> within 3 km in the last 7 days (SharkSmart). Only tagged sharks and spotted sharks show up, so this isn\'t an all-clear.</div>';
+  var lead = lv === 'alert' ? 'Shark alert: last 24 hours' : lv === 'warn' ? 'Shark activity in the last 3 days' : 'Shark activity in the last week';
+  // Short by default (one line per alert) so the cams and forecast stay near the top; full SharkSmart text on tap.
+  var line = function (s) { return '<b>' + esc(shortTitle(s.title)) + '</b> at ' + esc(s.place) + ' · ' + ago(s.t); };
+  return '<div class="shark ' + lv + '"><span class="lead">🦈 ' + lead + '</span><ul>' + list.slice(0, 3).map(function (s) { return '<li>' + line(s) + '</li>'; }).join('') + '</ul>' +
+    (list.length > 3 ? '<div class="muted">+' + (list.length - 3) + ' more nearby this week</div>' : '') +
+    '<details><summary>Details</summary><ul>' + list.slice(0, 6).map(function (s) { return '<li>' + line(s) + '<br><span class="muted">' + esc(cleanMsg(s.msg)) + '</span></li>'; }).join('') + '</ul>' +
+    '<div class="muted">More on the ' + map + '.</div></details></div>';
+}
+function shortTitle(t) {
+  if (/tagged shark detection/i.test(t)) return 'Tagged shark detected';
+  if (/drone sighting/i.test(t)) return 'Drone sighting';
+  if (/reported/i.test(t)) return 'Shark reported';
+  if (/tagging/i.test(t)) return 'Shark tagged & released';
+  return t;
+}
+function cleanMsg(m) { return String(m || '').replace(/Please be #Shark\w*/i, '').replace(/\s+/g, ' ').trim(); }
+
+function segBest(b, d, h0, h1) {
+  var rows = state.om[b.id], best = null; if (!rows) return null;
+  for (var h = h0; h <= h1; h++) { var r = rows[d + 'T' + (h < 10 ? '0' : '') + h], x = ourScore(r, b); if (x != null && (best == null || x > best)) best = x; }
+  return best;
+}
+function lvVar(x) { return x == null ? 'line' : ({ VERY_POOR:'vp', POOR:'p', POOR_TO_FAIR:'pf', FAIR:'f', FAIR_TO_GOOD:'fg', GOOD:'g', EPIC:'e' })[level(x)[1]]; }
+function renderBoard() {
+  var bs = selectedBeaches(), nk = nowKey(), tabs = dayTabs();
+  if (!bs.length || !bs.some(function (b) { return state.om[b.id]; })) { document.getElementById('board').innerHTML = ''; return; }
+  var head = '<tr><th class="bn">Beach</th><th class="nowc">Now</th>' + tabs.map(function (t) {
+    return '<th class="' + (t.wk ? 'wk' : '') + '"><span>' + (t.label === 'Tmrw' ? 'Tmrw' : t.label === 'Today' ? 'Today' : DOW[dow(t.d)]) + '</span><small>' + (+t.d.slice(8, 10)) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+t.d.slice(5, 7) - 1] + '</small></th>';
+  }).join('') + '</tr>';
+  var body = bs.map(function (b) {
+    var rNow = state.om[b.id] && state.om[b.id][nk], xNow = ourScore(rNow, b), sh = sharkLevel(sharksFor(b) || []);
+    return '<tr><td class="bn"><a href="#b_' + b.id + '" data-go="' + b.id + '">' + (isFav(b.id) ? '★ ' : '') + esc(b.name) + (sh === 'alert' ? ' 🦈' : '') + '</a></td>' +
+      '<td class="nowc">' + (xNow != null ? '<span class="cellnum" style="background:var(--' + lvVar(xNow) + ')">' + xNow.toFixed(0) + '</span>' : '–') + '</td>' +
+      tabs.map(function (t) {
+        var segs = [[5, 8, 'dawn'], [9, 13, 'midday'], [14, 19, 'arvo']].map(function (sg) { return [segBest(b, t.d, sg[0], sg[1]), sg[2]]; });
+        var bd = dayBest(b, t.d) || (function () { var m = null; segs.forEach(function (x) { if (x[0] != null && (m == null || x[0] > m)) m = x[0]; }); return m == null ? null : { x: m }; })();
+        return '<td class="daycell" data-goday="' + b.id + '|' + t.d + '" title="' + esc(b.name) + ' ' + t.label + ': dawn / midday / arvo">' +
+          '<div class="segs">' + segs.map(function (x) { return '<i style="background:var(--' + lvVar(x[0]) + ')" title="' + x[1] + ' ' + (x[0] == null ? '–' : x[0].toFixed(1)) + '"></i>'; }).join('') + '</div>' +
+          '<span class="dnum">' + (bd ? bd.x.toFixed(0) : '–') + '</span></td>';
+      }).join('') + '</tr>';
+  }).join('');
+  document.getElementById('board').innerHTML = '<div class="week"><table>' + head + body + '</table>' +
+    '<div class="wlegend">Best rating each day (ours). Bars = dawn · midday · arvo. ' +
+    [['vp','Very poor'],['p','Poor'],['pf','Poor–fair'],['f','Fair'],['fg','Fair–good'],['g','Good'],['e','Epic']].map(function (l) { return '<span><i style="background:var(--' + l[0] + ')"></i>' + l[1] + '</span>'; }).join('') + '</div></div>';
+}
+// ----- coastline map -----
+var COAST = [
+  [[151.329,-33.578],[151.322,-33.590],[151.326,-33.600],[151.333,-33.611],[151.336,-33.625],[151.334,-33.637],[151.329,-33.646],[151.323,-33.653],[151.322,-33.662],[151.318,-33.670],[151.317,-33.679],[151.311,-33.686],[151.309,-33.693],[151.313,-33.700],[151.304,-33.708],[151.302,-33.720],[151.302,-33.732],[151.319,-33.742],[151.303,-33.750],[151.298,-33.758],[151.302,-33.767],[151.294,-33.774],[151.297,-33.780],[151.290,-33.783],[151.294,-33.790],[151.296,-33.798],[151.300,-33.803],[151.296,-33.815],[151.284,-33.823]],
+  [[151.283,-33.836],[151.287,-33.850],[151.284,-33.866],[151.287,-33.884],[151.278,-33.888],[151.274,-33.892],[151.282,-33.897],[151.272,-33.900],[151.270,-33.906],[151.268,-33.913],[151.262,-33.916],[151.258,-33.921],[151.262,-33.927],[151.262,-33.938],[151.257,-33.947],[151.260,-33.955],[151.253,-33.965],[151.257,-33.978],[151.251,-33.990],[151.247,-34.002]],
+  [[151.232,-34.007],[151.233,-34.025],[151.215,-34.036],[151.190,-34.038],[151.170,-34.044],[151.160,-34.050],[151.156,-34.058],[151.162,-34.068],[151.152,-34.078]]
+];
+var PANELS = [
+  { name: 'Northern Beaches', minLon: 151.205, maxLon: 151.345, minLat: -33.835, maxLat: -33.570, segs: [0] },
+  { name: 'Eastern Suburbs & Cronulla', minLon: 151.135, maxLon: 151.300, minLat: -34.085, maxLat: -33.830, segs: [1, 2] }
+];
+function renderPanel(P) {
+  var cosL = Math.cos(33.8 * Math.PI / 180), W = 300, k = W / ((P.maxLon - P.minLon) * cosL), H = Math.round((P.maxLat - P.minLat) * k);
+  var pr = function (lon, lat) { return [(lon - P.minLon) * cosL * k, (P.maxLat - lat) * k]; };
+  var g = '<rect width="' + W + '" height="' + H + '" fill="var(--water)" rx="10"/>';
+  P.segs.forEach(function (si) {
+    var pts = COAST[si].map(function (p) { return pr(p[0], p[1]); });
+    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' L');
+    g += '<path d="M0,' + pts[0][1].toFixed(1) + ' L' + line + ' L0,' + pts[pts.length - 1][1].toFixed(1) + ' Z" fill="var(--land)"/>' +
+         '<path d="M' + line + '" fill="none" stroke="var(--coast)" stroke-width="2" stroke-linejoin="round"/>';
+  });
+  var nk = nowKey(), lastLeft = -99, sel = selectedIds();
+  allBeaches().filter(function (b) { return b.lat <= P.maxLat && b.lat > P.minLat && b.lon >= P.minLon && b.lon <= P.maxLon; })
+    .sort(function (a, c) { return c.lat - a.lat; }).forEach(function (b) {
+      var p = pr(b.lon, b.lat), r = state.om[b.id] && state.om[b.id][nk], x = ourScore(r, b), lv = x == null ? 'NONE' : level(x)[1];
+      var right = p[0] < 120 || (p[1] - lastLeft < 18); if (!right) lastLeft = p[1];
+      g += '<g class="map-beach" data-go="' + b.id + '" transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')">' +
+        '<circle class="dot" r="' + (x == null ? 7 : 12) + '" style="fill:var(--' + ({ VERY_POOR:'vp', POOR:'p', POOR_TO_FAIR:'pf', FAIR:'f', FAIR_TO_GOOD:'fg', GOOD:'g', EPIC:'e', NONE:'muted' })[lv] + ')" stroke="#fff" stroke-width="1.5" opacity="' + (sel.indexOf(b.id) >= 0 ? 1 : 0.6) + '"/>' +
+        (x != null ? '<text class="sc" text-anchor="middle" y="4">' + x.toFixed(0) + '</text>' : '') +
+        '<text class="nm" x="' + (right ? 16 : -16) + '" y="4" text-anchor="' + (right ? 'start' : 'end') + '">' + (isFav(b.id) ? '★ ' : '') + esc(b.name) + '</text></g>';
+    });
+  return '<div class="panel"><div class="ptitle">' + P.name + '</div><svg viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg></div>';
+}
+function renderMap() {
+  document.getElementById('mapview').innerHTML = '<div class="mapwrap"><div class="panels">' + PANELS.map(renderPanel).join('') + '</div>' +
+    '<div class="hint">Tap a beach to jump to it. Number = our rating now. Faded = not in your list (tapping adds it).</div></div>';
+}
+function setView(v) {
+  state.view = v;
+  [].forEach.call(document.querySelectorAll('#viewseg button'), function (b) { b.classList.toggle('on', b.dataset.view === v); });
+  document.getElementById('mapview').style.display = v === 'map' ? '' : 'none';
+  document.getElementById('fbview').style.display = v === 'map' ? 'none' : '';
+  if (v === 'feedback') setTimeout(function () { document.getElementById('fbText').focus(); }, 50);
+  document.getElementById('beaches').style.display = v === 'list' ? '' : 'none';
+  document.getElementById('board').style.display = v === 'list' ? '' : 'none';
+  document.getElementById('strip').style.display = v === 'list' ? '' : 'none';
+  if (v === 'map') renderMap();
+  renderNav();
+}
+
+function renderAll() { selectedBeaches().forEach(renderBeach); renderBoard(); if (state.view === 'map') renderMap(); }
+
+// ===== LOAD =====
+var loading = false, lastLoad = 0;
+function setStatus(t) { document.getElementById('status').textContent = t; }
+function finishStatus(fromCache) {
+  var p = sydParts(new Date());
+  if (!/failed/.test(document.getElementById('status').textContent))
+    setStatus((fromCache ? 'Showing saved data, updating… ' : 'Updated ' + hhmm(p.hour)) + ' · v' + APP_VERSION + ' · snapshots refresh every minute');
+}
+function load(force) {
+  if (loading) return; loading = true; lastLoad = Date.now();
+  var bs = selectedBeaches();
+  state.om = {}; state.tides = {}; state.be = null; state.beErr = null;
+  renderSkeleton();
+  if (!bs.length) { loading = false; renderBoard(); setStatus(''); return; }
+  var key = bs.map(function (b) { return b.id + '@' + b.lat + ',' + b.lon; }).join('|');
+  var camUrls = [];
+  bs.forEach(function (b) { (b.cams || []).forEach(function (c) { if (c.type === 'still') camUrls.push(c.src); }); });
+
+  // 1) show cached data straight away
+  var cOm = cacheGet('om_' + key), cBe = hasBackend() ? cacheGet('be_' + key) : null, usedCache = false;
+  if (cOm) { var m = processModel(bs, cOm.v); state.om = m.om; state.tides = m.tides; usedCache = true; }
+  if (cBe) { state.be = cBe.v; usedCache = true; }
+  if (usedCache) { renderAll(); finishStatus(true); } else setStatus('Loading forecast…');
+
+  // 2) refresh anything stale
+  var omFresh = !force && cOm && Date.now() - cOm.t < CACHE_FRESH_MIN * 60000;
+  var beFresh = !force && cBe && Date.now() - cBe.t < CACHE_FRESH_MIN * 60000;
+  var p1 = omFresh ? Promise.resolve() : fetchModel(bs).then(function (x) {
+      cachePut('om_' + key, x); var m = processModel(bs, x); state.om = m.om; state.tides = m.tides; renderAll();
+    }).catch(function (e) { if (!cOm) { bs.forEach(function (b) { state.om[b.id] = null; }); renderAll(); } setStatus('Forecast failed: ' + e.message + '. Try refresh.'); });
+  var p2 = !hasBackend() || beFresh ? Promise.resolve() :
+    backend('getBackendData', { beaches: bs.map(function (b) { return { id: b.id, name: b.name, sl: b.sl, swellnet: b.swellnet }; }), cams: camUrls })
+      .then(function (d) {
+        if (d && d.error === 'busy') { if (!cBe) { state.beErr = 'busy, try again shortly'; renderAll(); } return; }
+        var hasErr = (d.sharks && d.sharks.error) || [d.surfline || {}, d.swellnet || {}].some(function (g) { return Object.keys(g).some(function (k) { return g[k] && g[k].error && !blockedErr(g[k].error); }); });
+        if (!hasErr) cachePut('be_' + key, d);
+        state.be = d;
+        var stale = camUrls.filter(function (u) { var a = d.cams && d.cams[u]; return a != null && a > CAM_MAX_AGE_MIN; });
+        if (stale.length) renderSkeleton();
+        renderAll();
+      }).catch(function (e) { if (!cBe) { state.beErr = e.message || String(e); renderAll(); } });
+  Promise.all([p1, p2]).then(function () { loading = false; finishStatus(false); });
+}
+
+// ===== EVENTS =====
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  var gd2 = t.closest && t.closest('[data-goday]');
+  if (gd2) { var q2 = gd2.dataset.goday.split('|'); state.tab[q2[0]] = q2[1]; delete state.sel[q2[0]]; renderBeach(beachById(q2[0])); goTo(q2[0]); return; }
+  var go = t.closest && t.closest('[data-go]');
+  if (go) {
+    e.preventDefault();
+    var id = go.dataset.go;
+    if (selectedIds().indexOf(id) < 0) { var s0 = selectedIds(); s0.push(id); lsSet(LS.sel, s0); renderPicker(); setView('list'); load(); setTimeout(function () { goTo(id); }, 400); }
+    else goTo(id);
+    return;
+  }
+  var fav = t.closest && t.closest('[data-fav]');
+  if (fav) { toggleFav(fav.dataset.fav); renderPicker(); renderSkeleton(); renderAll(); return; }
+  var pk = t.closest && t.closest('[data-pick]');
+  if (pk) { var pp = pk.dataset.pick.split('|'); pickTime(pp[0], pp[1], +pp[2]); return; }
+  var up = t.closest && t.closest('[data-unpick]');
+  if (up) { delete state.sel[up.dataset.unpick]; renderBeach(beachById(up.dataset.unpick)); return; }
+  var emb = t.closest && t.closest('[data-embed]');
+  if (emb) { var q = emb.dataset.embed.split(':'); loadEmbed(emb, q[0], +q[1]); return; }
+  var open = t.closest && t.closest('[data-open]');
+  if (open) { var p = open.dataset.open.split(':'); openViewer(p[0], +p[1]); return; }
+  if (t.id === 'vclose' || t.id === 'viewer') { closeViewer(); return; }
+  if (t.dataset && t.dataset.rm) {
+    e.stopPropagation();
+    lsSet(LS.custom, lsGet(LS.custom, []).filter(function (b) { return b.id !== t.dataset.rm; }));
+    lsSet(LS.sel, selectedIds().filter(function (x) { return x !== t.dataset.rm; }));
+    renderPicker(); load(); return;
+  }
+  var chip = t.closest && t.closest('.chip');
+  if (chip && chip.id === 'addToggle') { document.getElementById('addform').classList.toggle('open'); return; }
+  if (chip && chip.dataset.id) {
+    var s = selectedIds(), id2 = chip.dataset.id, i = s.indexOf(id2);
+    if (i >= 0) s.splice(i, 1); else s.push(id2);
+    lsSet(LS.sel, s); renderPicker();
+    if (i >= 0 || state.om[id2] !== undefined) { renderSkeleton(); renderAll(); } else load();
+    return;
+  }
+  var ub = t.closest && t.closest('#unitseg button');
+  if (ub) { lsSet('surfcheck_units', ub.dataset.unit); syncUnits(); renderAll(); return; }
+  var vb = t.closest && t.closest('#viewseg button');
+  if (vb) { setView(vb.dataset.view); return; }
+  var tb = t.closest && t.closest('.tab');
+  if (tb) { state.tab[tb.dataset.beach] = tb.dataset.day; if (state.sel[tb.dataset.beach] && state.sel[tb.dataset.beach].d !== tb.dataset.day) delete state.sel[tb.dataset.beach]; renderBeach(beachById(tb.dataset.beach)); return; }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeViewer(); });
+document.addEventListener('input', function (e) {
+  var sl = e.target.dataset && e.target.dataset.slide; if (!sl) return;
+  var p = sl.split('|'); pickTime(p[0], p[1], +e.target.value, true);
+});
+function pickTime(bid, d, h, fromSlider) {
+  state.sel[bid] = { d: d, h: h };
+  var b = beachById(bid), el = document.getElementById('b_' + bid); if (!b || !el) return;
+  el.querySelector('.nowbox').innerHTML = conditionsHtml(b, d, h, false) + '<div class="atline"><button class="linkbtn" data-unpick="' + bid + '">← back to now</button></div>';
+  // redraw just the graph (keep slider focus while dragging)
+  var tg = el.querySelector('.tidegraph'); if (tg) { var old = tg.querySelector('svg'), tmp = document.createElement('div'); tmp.innerHTML = tideGraph(b, d, (dayBest(b, d) || {}).h); var nsvg = tmp.querySelector('svg'); if (old && nsvg) old.replaceWith(nsvg); if (!fromSlider) { var s2 = tg.querySelector('.hourslider'); if (s2) s2.value = h; } }
+  var slots = [6, 9, 12, 15, 18], near = slots.reduce(function (a, c) { return Math.abs(c - h) < Math.abs(a - h) ? c : a; });
+  [].forEach.call(el.querySelectorAll('table.fc tr[data-h]'), function (tr) { tr.classList.toggle('picked', +tr.dataset.h === near); });
+}
+var resizeT; window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { selectedBeaches().forEach(renderBeach); }, 250); });
+function syncUnits() { [].forEach.call(document.querySelectorAll('#unitseg button'), function (x) { x.classList.toggle('on', x.dataset.unit === units()); }); }
+syncUnits();
+document.getElementById('jump').onchange = function () { if (this.value) goTo(this.value); this.value = ''; };
+var favOnly = document.getElementById('favonly');
+favOnly.checked = !!lsGet(LS.favonly, false);
+favOnly.onchange = function () { lsSet(LS.favonly, favOnly.checked); load(); };
+document.getElementById('cAdd').onclick = function () {
+  var v = function (id) { return document.getElementById(id).value.trim(); };
+  var name = v('cName'), lat = parseFloat(v('cLat')), lon = parseFloat(v('cLon')), face = +v('cFace');
+  if (!name || !isFinite(lat) || !isFinite(lon)) { setStatus('Add beach: name, latitude and longitude are needed.'); return; }
+  var b = { id: 'c' + Date.now(), custom: true, name: name, lat: lat, lon: lon, offshore: norm(face + 180), swell: [norm(face - 60), norm(face + 60)],
+            sl: /^[a-f0-9]{24}$/.test(v('cSl')) ? v('cSl') : null, tide: null, tideSrc: 'Custom beach, no tide guidance set.', cams: [] };
+  if (v('cCam') && !/^https:\/\/[^\s"'<>]+$/.test(v('cCam'))) { setStatus('Cam link must start with https://'); return; }
+  if (v('cCam')) b.cams.push(v('cCamType') === 'iframe' ? { type: 'embed', t: name + ' cam', src: v('cCam') } : { type: 'still', t: name + ' cam', src: v('cCam') });
+  else b.nocam = 'No cam added for this beach.';
+  var c = lsGet(LS.custom, []); c.push(b); lsSet(LS.custom, c);
+  var s = selectedIds(); s.push(b.id); lsSet(LS.sel, s);
+  document.getElementById('addform').classList.remove('open');
+  renderPicker(); load();
+};
+document.getElementById('refresh').onclick = function () { load(true); };
+document.getElementById('fbTop').onclick = function () { setView('feedback'); window.scrollTo({ top: 0 }); };
+var pinkBox = document.getElementById('pink');
+pinkBox.checked = !!lsGet(LS.pink, false);
+document.body.classList.toggle('pink', pinkBox.checked);
+pinkBox.onchange = function () { document.body.classList.toggle('pink', pinkBox.checked); lsSet(LS.pink, pinkBox.checked); };
+
+var fbSend = document.getElementById('fbSend'), fbStatus = document.getElementById('fbStatus');
+if (!hasBackend()) { fbSend.disabled = true; fbStatus.textContent = 'Feedback isn\'t connected on this copy of the page yet.'; }
+fbSend.onclick = function () {
+  var txt = document.getElementById('fbText').value.trim();
+  if (!txt) { fbStatus.textContent = 'Write something first.'; return; }
+  fbSend.disabled = true; fbStatus.textContent = 'Sending…';
+  backend('submitFeedback', { text: txt.slice(0, 1000), website: document.getElementById('fbWebsite').value, t0: PAGE_T0 })
+    .then(function () { fbStatus.textContent = 'Thanks, sent.'; document.getElementById('fbText').value = ''; })
+    .catch(function (e) { fbStatus.textContent = 'Couldn\'t send: ' + (e.message || e); })
+    .then(function () { fbSend.disabled = false; });
+};
+
+setInterval(function () {
+  if (document.hidden) return;
+  [].forEach.call(document.querySelectorAll('img.still'), function (i) {
+    var r = i.getBoundingClientRect();
+    if (r.bottom > -200 && r.top < innerHeight + 200 && r.right > 0 && r.left < innerWidth) i.src = bust(i.dataset.src);
+  });
+}, 60000);
+setInterval(function () { if (!document.hidden) load(); }, 15 * 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - lastLoad > 10 * 60000) load(); });
+renderPicker(); load();
+</script>
+</body>
+</html>
