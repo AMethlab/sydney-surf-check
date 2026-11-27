@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://script.google.com https://script.googleusercontent.com https://marine-api.open-meteo.com https://api.open-meteo.com; frame-src https://ipcamlive.com https://webcams.windy.com https://embed.cdn-surfline.com; media-src https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fuck Surfline · Sydney · v1.28</title>
+<title>Fuck Surfline · Sydney · v1.29</title>
 <link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://camstills.cdn-surfline.com">
@@ -271,7 +271,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.28</span><span class="deco">♡</span></div>
+  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.29</span><span class="deco">♡</span></div>
   <label class="switch" title="Pink mode"><input type="checkbox" id="pink"><span class="track"></span><span class="lbl">Pink mode</span></label>
   <button class="iconbtn" id="fbTop" title="Send feedback">💬 Feedback</button>
   <button class="iconbtn" id="refresh" title="Refresh">↻</button>
@@ -327,7 +327,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 
 <script>
 // ===== SETTINGS =====
-var APP_VERSION = '1.28';  // bump on every change (also in <title> and header)
+var APP_VERSION = '1.29';  // bump on every change (also in <title> and header)
 // Paste your Apps Script web app URL here (ends in /exec) to switch on Surfline, Swellnet, shark alerts and feedback.
 // Not needed when the page is opened from the Apps Script link itself.
 var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbw9kSCjHAzsCbHXbeRdQ_I1DxCj6Ievt75nTKeWy2VzNtyfhuAoQ0tElRaePnu2xSvUJA/exec';
@@ -1157,7 +1157,8 @@ function renderCams() {
       if (c.type === 'embed' && /^https:\/\//.test(c.src || '')) { inline += camHtml(c, b.id, i); return; }
       if (freeLive(c) && !seen[c.live]) { seen[c.live] = 1; btns.push({ url: c.live, name: String(c.liveName).replace(/\s*\(free\)/, '') + ' · ' + c.t.replace(/\s*·.*$/, '') }); }
     });
-    if (b.liveCam && /^https:\/\//.test(b.liveCam.url) && !seen[b.liveCam.url]) { seen[b.liveCam.url] = 1; btns.push({ url: b.liveCam.url, name: b.liveCam.name }); }
+    var hostOf = function (u) { return u.replace(/^https:\/\/([^\/]+).*$/, '$1'); };
+    if (b.liveCam && /^https:\/\//.test(b.liveCam.url) && !seen[b.liveCam.url] && !btns.some(function (x) { return hostOf(x.url) === hostOf(b.liveCam.url); })) { seen[b.liveCam.url] = 1; btns.push({ url: b.liveCam.url, name: b.liveCam.name }); }
     if (!inline && !btns.length) { none.push(b.name); return; }
     withLive.push('<div class="camrow"><h3>' + esc(b.name) + '</h3>' + (inline ? '<div class="cams">' + inline + '</div>' : '') +
       btns.map(function (x) { return '<a class="livebtn" target="_blank" rel="noopener" href="' + esc(x.url) + '">▶ ' + esc(x.name) + ' ↗</a>'; }).join('') + '</div>');
