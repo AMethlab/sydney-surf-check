@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://script.google.com https://script.googleusercontent.com https://marine-api.open-meteo.com https://api.open-meteo.com; frame-src https://ipcamlive.com https://webcams.windy.com https://embed.cdn-surfline.com; media-src https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fuck Surfline · Sydney · v1.27</title>
+<title>Fuck Surfline · Sydney · v1.28</title>
 <link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://camstills.cdn-surfline.com">
@@ -93,6 +93,7 @@ body.pink .bhead h2::after { content: ' ♡'; color: var(--accent); }
 .shark.alert .lead { color: var(--shark-alert); } .shark.warn .lead { color: var(--shark-warn); } .shark.ok .lead { color: var(--shark-ok); }
 .shark ul { margin: 4px 0 0; padding-left: 18px; }
 .shark li { margin: 2px 0; }
+#camsview { padding: 4px 0 16px; } .camrow { background: var(--card); border-radius: var(--radius); margin: 10px 0; padding: 12px 0 2px; } .camrow h3 { margin: 0 16px 8px; font-size: 17px; } .camsintro { margin: 8px 4px; font-size: 13.5px; }
 .livebtn { display: block; margin: 0 16px 10px; padding: 10px 14px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; text-align: center; }
 .shark details { margin-top: 4px; } .shark summary { cursor: pointer; font-weight: 600; font-size: 12.5px; }
 .cams { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scroll-snap-type: x mandatory; }
@@ -270,7 +271,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.27</span><span class="deco">♡</span></div>
+  <div class="brand"><span class="deco">✿</span><h1>Fuck Surfline</h1><span class="sub">Sydney · v1.28</span><span class="deco">♡</span></div>
   <label class="switch" title="Pink mode"><input type="checkbox" id="pink"><span class="track"></span><span class="lbl">Pink mode</span></label>
   <button class="iconbtn" id="fbTop" title="Send feedback">💬 Feedback</button>
   <button class="iconbtn" id="refresh" title="Refresh">↻</button>
@@ -291,7 +292,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
     <button class="btn" id="cAdd" style="margin:0">Add beach</button>
   </div>
   <div class="toolbar">
-    <div class="seg" id="viewseg"><button data-view="list" class="on">Beaches</button><button data-view="map">Coast map</button><button data-view="feedback">Feedback</button></div>
+    <div class="seg" id="viewseg"><button data-view="list" class="on">Beaches</button><button data-view="cams">Live cams</button><button data-view="map">Coast map</button><button data-view="feedback">Feedback</button></div>
     <select id="jump"><option value="">Jump to beach…</option></select>
     <div class="seg" id="unitseg"><button data-unit="ft">ft</button><button data-unit="m">m</button></div>
     <label class="favfilter"><input type="checkbox" id="favonly"> ★ Favourites only</label>
@@ -299,6 +300,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
   <div class="board" id="board"></div>
   <div class="strip" id="strip"></div>
   <div id="mapview" style="display:none"></div>
+  <div id="camsview" style="display:none"></div>
   <main id="beaches"></main>
 
   <section class="feedback" id="fbview">
@@ -325,7 +327,7 @@ table.fc tr.picked td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 
 <script>
 // ===== SETTINGS =====
-var APP_VERSION = '1.27';  // bump on every change (also in <title> and header)
+var APP_VERSION = '1.28';  // bump on every change (also in <title> and header)
 // Paste your Apps Script web app URL here (ends in /exec) to switch on Surfline, Swellnet, shark alerts and feedback.
 // Not needed when the page is opened from the Apps Script link itself.
 var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbw9kSCjHAzsCbHXbeRdQ_I1DxCj6Ievt75nTKeWy2VzNtyfhuAoQ0tElRaePnu2xSvUJA/exec';
@@ -1135,7 +1137,9 @@ function setView(v) {
   state.view = v;
   [].forEach.call(document.querySelectorAll('#viewseg button'), function (b) { b.classList.toggle('on', b.dataset.view === v); });
   document.getElementById('mapview').style.display = v === 'map' ? '' : 'none';
-  document.getElementById('fbview').style.display = v === 'map' ? 'none' : '';
+  document.getElementById('fbview').style.display = v === 'list' || v === 'feedback' ? '' : 'none';
+  document.getElementById('camsview').style.display = v === 'cams' ? '' : 'none';
+  if (v === 'cams') renderCams();
   if (v === 'feedback') setTimeout(function () { document.getElementById('fbText').focus(); }, 50);
   document.getElementById('beaches').style.display = v === 'list' ? '' : 'none';
   document.getElementById('board').style.display = v === 'list' ? '' : 'none';
@@ -1144,6 +1148,24 @@ function setView(v) {
   renderNav();
 }
 
+// Every free live stream in one place: one tap each (Bondi's open stream plays right here when not inside Apps Script).
+function renderCams() {
+  var withLive = [], none = [];
+  allBeaches().forEach(function (b) {
+    var seen = {}, btns = [], inline = '';
+    (b.cams || []).forEach(function (c, i) {
+      if (c.type === 'embed' && /^https:\/\//.test(c.src || '')) { inline += camHtml(c, b.id, i); return; }
+      if (freeLive(c) && !seen[c.live]) { seen[c.live] = 1; btns.push({ url: c.live, name: String(c.liveName).replace(/\s*\(free\)/, '') + ' · ' + c.t.replace(/\s*·.*$/, '') }); }
+    });
+    if (b.liveCam && /^https:\/\//.test(b.liveCam.url) && !seen[b.liveCam.url]) { seen[b.liveCam.url] = 1; btns.push({ url: b.liveCam.url, name: b.liveCam.name }); }
+    if (!inline && !btns.length) { none.push(b.name); return; }
+    withLive.push('<div class="camrow"><h3>' + esc(b.name) + '</h3>' + (inline ? '<div class="cams">' + inline + '</div>' : '') +
+      btns.map(function (x) { return '<a class="livebtn" target="_blank" rel="noopener" href="' + esc(x.url) + '">▶ ' + esc(x.name) + ' ↗</a>'; }).join('') + '</div>');
+  });
+  document.getElementById('camsview').innerHTML = '<div class="camsintro muted">Free live video for each beach. Each one opens full screen on the owner\'s site' +
+    (inAppsScript() ? '.' : ', except the ones that play right here.') + ' Some cams go offline at times.</div>' + withLive.join('') +
+    (none.length ? '<div class="camsintro muted">No free live video for ' + esc(none.join(', ')) + '. Their streams are paid or don\'t exist.</div>' : '');
+}
 function renderAll() { selectedBeaches().forEach(renderBeach); renderBoard(); if (state.view === 'map') renderMap(); }
 
 // ===== LOAD =====
